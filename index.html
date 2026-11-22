@@ -94,7 +94,7 @@ nav.tabs button.on{color:var(--ink);border-bottom-color:var(--accent);font-weigh
 .rank{width:22px;height:22px;border-radius:50%;background:var(--accent2);color:var(--accent);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .nm{font-weight:600;cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nm:hover{text-decoration:underline}
-.chip{font-size:11px;padding:1px 6px;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 80%,#000);white-space:nowrap}
+.chip{font-size:11px;padding:1px 6px;border-radius:10px;background:var(--cb);color:var(--ct);white-space:nowrap}
 .tmain{font-weight:700;color:var(--accent);white-space:nowrap}
 .times{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--sub);margin:6px 0 6px 29px}
 .times b{color:var(--ink);font-weight:600}
@@ -364,7 +364,9 @@ function infoLine(s){
 const BY_ID = Object.fromEntries(SCHOOLS.map(s => [s.id, s]));
 const SIGUNS = [...new Set(SCHOOLS.map(s => s.sg))].sort((a,b) => a.localeCompare(b,'ko'));
 const COLORS = {};
-SIGUNS.forEach((g,i) => COLORS[g] = `hsl(${Math.round(((i*7) % SIGUNS.length) * 360 / SIGUNS.length)},62%,44%)`);
+const CHIPCSS = {};
+SIGUNS.forEach((g,i) => { const h = Math.round(((i*7) % SIGUNS.length) * 360 / SIGUNS.length);
+  COLORS[g] = `hsl(${h},62%,44%)`; CHIPCSS[g] = `--c:${COLORS[g]};--cb:hsl(${h},62%,94%);--ct:hsl(${h},62%,28%)`; });
 
 /* ---------- storage ---------- */
 const LS = 'gbJeonbo.v1', LSK = 'gbJeonbo.keys';
@@ -605,7 +607,7 @@ function renderDetail(){
                       : `https://map.kakao.com/link/to/${encodeURIComponent(s.name)},${s.lat},${s.lng}`;
   const naverUrl = `nmap://route/car?${ab ? `slat=${ab.lat}&slng=${ab.lng}&sname=${encodeURIComponent(ab.name)}&` : ''}dlat=${s.lat}&dlng=${s.lng}&dname=${encodeURIComponent(s.name)}&appname=${encodeURIComponent(location.hostname || 'localhost')}`;
   d.innerHTML = `<button class="icon x" data-a="close">✕</button>
-    <div class="dn">${esc(s.name)} <span class="chip" style="--c:${COLORS[s.sg]}">${esc(s.sg)}</span>${gradeChip(s.sg)}</div>
+    <div class="dn">${esc(s.name)} <span class="chip" style="${CHIPCSS[s.sg]}">${esc(s.sg)}</span>${gradeChip(s.sg)}</div>
     <div class="ds">${esc(s.addr)}${tags ? ' · ' + esc(tags) : ''}</div>
     ${infoBlock(s)}
     <div class="dt">${times}</div>
@@ -667,7 +669,7 @@ function renderFavs(){
     const c = ab && S.cache[ck(ab, s)];
     const others = S.bases.map(b => `<span>🏠 ${esc(b.name)} ${timeCell(b, s)}</span>`).join('');
     return `<div class="card${S.sel === s.id ? ' sel' : ''}" data-id="${s.id}">
-      <div class="r1"><span class="rank">${i + 1}</span><span class="nm" data-a="go">${esc(s.name)}</span><span class="chip" style="--c:${COLORS[s.sg]}">${esc(s.sg)}</span>${c ? `<span class="tmain">${fmtDur(c.sec)}</span>` : ''}</div>
+      <div class="r1"><span class="rank">${i + 1}</span><span class="nm" data-a="go">${esc(s.name)}</span><span class="chip" style="${CHIPCSS[s.sg]}">${esc(s.sg)}</span>${c ? `<span class="tmain">${fmtDur(c.sec)}</span>` : ''}</div>
       ${infoLine(s) || gradeOf(s.sg) ? `<div class="times">${gradeChip(s.sg)}${esc(infoLine(s))}</div>` : ''}
       ${others ? `<div class="times">${others}</div>` : ''}
       <textarea class="memo" rows="1" placeholder="메모 (예: 관사 있음, 학급 수, 통근 버스)" data-a="memo">${esc(f.memo)}</textarea>
@@ -732,7 +734,7 @@ function renderSearch(){
   $('searchCount').textContent = `${list.length}곳`;
   $('searchList').innerHTML = list.map(s => `<div class="row${S.sel === s.id ? ' sel' : ''}" data-id="${s.id}" style="--c:${COLORS[s.sg]}">
       <span class="d"></span><span class="nm">${esc(s.name)}${s.branch ? ' <span class="hint">분교</span>' : ''}</span>
-      <span class="chip" style="--c:${COLORS[s.sg]}">${esc(s.sg)}</span>
+      <span class="chip" style="${CHIPCSS[s.sg]}">${esc(s.sg)}</span>
       ${s.info && s.info.stu != null ? `<span class="dist">${s.info.stu}명</span>` : ''}
       ${ab ? `<span class="dist">${fmtKm(hav(ab, s))}</span>` : ''}
       <button class="favbtn${isFav(s.id) ? ' on' : ''}" data-a="fav" title="희망학교">${isFav(s.id) ? '★' : '☆'}</button></div>`).join('');
@@ -998,7 +1000,7 @@ function renderCompare(){
   // columns
   const cols = [
     {k:'rank', h:'희망', l:true, v:x => x.rank, cell:x => `<span class="rk">${x.rank}</span>`},
-    {k:'name', h:'학교', l:true, v:x => x.s.name, cell:x => `<span class="nm" data-go="${x.s.id}">${esc(x.s.name)}</span> <span class="chip" style="--c:${COLORS[x.s.sg]}">${esc(x.s.sg)}</span>${x.f.memo ? `<span class="sub">${esc(x.f.memo)}</span>` : ''}`, cls:'sch'},
+    {k:'name', h:'학교', l:true, v:x => x.s.name, cell:x => `<span class="nm" data-go="${x.s.id}">${esc(x.s.name)}</span> <span class="chip" style="${CHIPCSS[x.s.sg]}">${esc(x.s.sg)}</span>${x.f.memo ? `<span class="sub">${esc(x.f.memo)}</span>` : ''}`, cls:'sch'},
     {k:'score', h:'종합 점수', v:x => x.score, best:'max', cell:x => x.score == null ? '—' : `${x.score}<span class="scorebar"><i style="width:${x.score}%"></i></span>`},
     {k:'sec', h:'편도 시간', v:x => x.m && x.m.sec, best:'min', cell:x => fmtDur(x.m.sec)},
     {k:'m', h:'편도 거리', v:x => x.m && x.m.m, best:'min', cell:x => fmtKm(x.m.m)},
@@ -1072,7 +1074,7 @@ $('btnShot').onclick = async () => {
   if(!S.favs.length) return alert('비교할 희망학교가 없어요.');
   btn.disabled = true; msg.textContent = '이미지 만드는 중…';
   try {
-    await loadScript(H2C_URL);
+    try { await loadScript(H2C_URL); } catch(e){ await loadScript('https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'); }
     const ab = activeBase(), C = S.cost, F = FUEL_DEFAULT[C.fuel];
     const now = new Date(), ds = `${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}`;
     $('capHead').innerHTML = `<b>경북 관외전보 통근 비교</b><span>${ds} · 기준 근거지: ${esc(ab ? ab.name : '-')} · ${esc($('cFuel').selectedOptions[0].text)} ${F.el} ${C.eff}${F.eu}, ${C.price.toLocaleString()}${F.pu} · 월 ${C.days}일 / 연 ${C.yearDays}일 출근 · 예상 근무 ${C.years}년</span>`;
@@ -1091,7 +1093,7 @@ $('btnShot').onclick = async () => {
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     }
     msg.textContent = '저장했어요';
-  } catch(e){ msg.textContent = ''; alert('이미지를 만들지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'); }
+  } catch(e){ msg.textContent = ''; alert('이미지를 만들지 못했어요.\n' + (window.html2canvas ? '오류: ' + ((e && e.message) || e) : '이미지 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')); }
   btn.disabled = false; setTimeout(() => msg.textContent = '', 4000);
 };
 
