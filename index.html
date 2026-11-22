@@ -20,9 +20,9 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 .ccard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
 .ccard h2{font-size:15px;margin:0 0 12px}
 .ccard h3{font-size:14px;margin:0 0 8px}
-.cgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 .cgrid label,.wgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}
-.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
 .wgrid label{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;color:var(--ink);font-size:13px}
 .wgrid input[type=range]{flex:1;min-width:90px;accent-color:var(--accent)}
 .wgrid b{width:14px;text-align:center}
@@ -52,6 +52,15 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 .bars .seg{height:100%}
 .bars .seg:last-child{border-radius:0 4px 4px 0}
 .bars .val{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px}
+.caphead{display:none}
+.capturing .cwrap{width:1180px;max-width:none}
+.capturing .cbar,.capturing #cCalc,.capturing #cStatus,.capturing .tip{display:none!important}
+.capturing .caphead{display:block;margin-bottom:12px}
+.capturing .caphead b{font-size:18px}
+.capturing .caphead span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
+.capturing .tblwrap{overflow:visible}
+.capturing #cTable th,.capturing #cTable td.sch{position:static}
 .cempty{color:var(--sub);text-align:center;padding:30px 10px;line-height:1.7}
 @media (max-width:900px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wgrid,.charts{grid-template-columns:1fr}}
 #side{width:410px;flex:none;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);min-height:0}
@@ -167,6 +176,16 @@ details.more summary{cursor:pointer;color:var(--accent);padding:2px 0}
 #modal .box{background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:18px 20px}
 #modal h2{font-size:16px;margin:0 0 12px}
 #modal label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+#setv{flex:1;overflow:auto;min-height:0}
+#setv .cwrap{max-width:820px}
+.kbox label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
+.lvrow{display:grid;grid-template-columns:1fr 150px auto;gap:8px;align-items:center;margin-bottom:6px}
+.lvrow .u{font-size:12px;color:var(--sub);white-space:nowrap}
+.sggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.sggrid label{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.sggrid label span{flex:1;white-space:nowrap}
+.sggrid select{width:auto;padding:3px 4px;font-size:12px}
+.gchip{font-size:11px;padding:1px 6px;border-radius:10px;background:#fdecea;color:#b3261e;white-space:nowrap;font-weight:600}
 code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-break:break-all}
 .warnbox{background:#fbeee9;color:var(--warn);border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px;line-height:1.5}
 @media (max-width:820px){
@@ -184,7 +203,7 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
 <body>
 <div id="top">
   <div class="brand">경북 관외전보 도우미</div>
-  <nav id="views"><button data-view="map" class="on">지도</button><button data-view="cmp">비교</button></nav>
+  <nav id="views"><button data-view="map" class="on">지도</button><button data-view="cmp">비교</button><button data-view="set">설정</button></nav>
   <button class="icon" id="btnSettings" title="설정">⚙️</button>
 </div>
 <div id="app">
@@ -243,6 +262,8 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
 </div>
 
 <div id="cmp" style="display:none"><div class="cwrap">
+  <div class="cbar"><button id="btnShot">🖼 이미지(JPG)로 저장</button><span class="hint" id="shotMsg"></span></div>
+  <div class="caphead" id="capHead"></div>
   <section class="ccard">
     <h2>내 통근 조건</h2>
     <div class="cgrid">
@@ -252,6 +273,7 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
       <label><span id="cPriceLbl">유가 (원/L)</span><input type="number" id="cPrice" step="1" min="0"></label>
       <label>월 출근일<input type="number" id="cDays" min="1" max="31"></label>
       <label>연 출근일<input type="number" id="cYear" min="1" max="366"></label>
+      <label>예상 근무 연수<input type="number" id="cYears" min="1" max="10" step="1"></label>
     </div>
     <div class="hint" style="margin-top:8px">유가는 예시값이에요. 오피넷(opinet.co.kr)에서 경북 평균가를 확인해 넣으세요. 귀갓길도 출근길과 같은 시간·톨비로 계산합니다.</div>
     <div class="toolbar" style="margin:10px 0 0"><button id="cCalc" class="primary">⏱ 소요시간·톨비 계산</button><span id="cStatus" class="hint"></span></div>
@@ -263,12 +285,13 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
       <label>통근 비용 <input type="range" id="wCost" min="0" max="5"><b id="wCostV"></b></label>
       <label>학교 규모 <input type="range" id="wSize" min="0" max="5"><b id="wSizeV"></b>
         <select id="wSizeDir"><option value="big">큰 학교 선호</option><option value="small">작은 학교 선호</option></select></label>
+      <label>전보점수 <input type="range" id="wPts" min="0" max="5"><b id="wPtsV"></b></label>
     </div>
   </section>
   <section class="ccard">
     <h2>학교별 비교 <span class="hint" id="cCount"></span></h2>
     <div class="tblwrap"><table id="cTable"></table></div>
-    <div class="hint" style="margin-top:6px">열 제목을 누르면 정렬돼요. 초록색은 그 항목에서 가장 유리한 학교예요. 학교 이름을 누르면 지도에서 보여줍니다.</div>
+    <div class="hint tip" style="margin-top:6px">열 제목을 누르면 정렬돼요. 초록색은 그 항목에서 가장 유리한 학교예요. 학교 이름을 누르면 지도에서 보여줍니다.</div>
   </section>
   <section class="ccard charts">
     <div><h3>월 통근비</h3><div class="legend"><span><i style="background:var(--s1)"></i>유류비</span><span><i style="background:var(--s2)"></i>톨비</span></div><div id="chCost"></div></div>
@@ -276,8 +299,18 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
   </section>
 </div></div>
 
-<div id="modal"><div class="box">
-  <h2>설정</h2>
+<div id="setv" style="display:none"><div class="cwrap">
+  <section class="ccard">
+    <h2>급지·전보점수 <span class="hint">시·군마다 1년 근무 시 받는 전보점수</span></h2>
+    <div class="sec" style="margin-top:0">급지별 연간 점수</div>
+    <div id="lvList"></div>
+    <button id="btnAddLv" class="sm" style="margin-top:6px">＋ 급지 추가</button>
+    <div class="sec">시·군별 급지</div>
+    <div class="sggrid" id="sgGrade"></div>
+    <div class="hint" style="margin-top:8px">'미지정'인 시·군은 전보점수 0점으로 계산해요. 바꾸면 바로 저장되고 지도·비교 탭에 반영됩니다.</div>
+  </section>
+  <section class="ccard kbox">
+  <h2>카카오 키</h2>
   <div class="hint">카카오 디벨로퍼스에서 받은 키를 넣어 주세요. 키는 이 브라우저에만 저장되고 HTML 파일 안에는 들어가지 않습니다.</div>
   <label for="kJs">JavaScript 키 (지도 표시·주소 검색용)</label>
   <input type="password" id="kJs" autocomplete="off">
@@ -287,9 +320,11 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
   <div><code id="originTxt"></code></div>
   <div id="fileWarn" class="warnbox" style="display:none">지금 파일을 더블클릭해서 연 상태(file://)라 카카오 지도가 열리지 않습니다. GitHub Pages에 올리거나, 이 파일이 있는 폴더에서 <code>python -m http.server 8000</code>을 실행한 뒤 <code>http://localhost:8000</code>으로 열어 주세요.</div>
   <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
-    <button id="btnClose">닫기</button><button class="primary" id="btnSaveKeys">저장하고 다시 불러오기</button>
+    <button class="primary" id="btnSaveKeys">저장하고 다시 불러오기</button>
   </div>
-  <div class="sec" style="margin-top:22px">📱 다른 기기로 옮기기</div>
+  </section>
+  <section class="ccard kbox">
+  <h2>📱 다른 기기로 옮기기</h2>
   <div class="hint">키와 희망학교·메모·근거지·계산된 소요시간을 담은 링크를 만들어요. 카카오톡 '나와의 채팅'으로 보내고 폰에서 누르면 한 번에 옮겨집니다.</div>
   <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="syncKeys" checked> 카카오 키도 함께 담기</label>
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="primary" id="btnSync">🔗 옮기기 링크 만들기</button></div>
@@ -300,9 +335,12 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
   </div>
   <div class="hint" style="margin-top:12px"><b>링크를 눌러도 안 옮겨질 때</b>: 카톡에서 링크를 길게 눌러 복사한 뒤 아래에 붙여넣으세요.</div>
   <div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="pasteSync" placeholder="옮기기 링크 붙여넣기"><button id="btnPasteSync">불러오기</button></div>
-  <div class="sec" style="margin-top:22px">백업</div>
+  </section>
+  <section class="ccard kbox">
+  <h2>백업</h2>
   <div class="hint">희망학교·메모·근거지·계산된 소요시간을 파일로 내보내거나 다른 브라우저에서 불러올 수 있어요. 키는 포함되지 않습니다.</div>
   <div style="display:flex;gap:8px;margin-top:8px"><button id="btnExport">⬇ 내보내기</button><button id="btnImport">⬆ 불러오기</button><input type="file" id="fileImport" accept=".json,application/json" hidden></div>
+  </section>
 </div></div>
 
 <script>
@@ -335,7 +373,15 @@ let S = Object.assign({favs:[], bases:[], active:null, cache:{}, sort:'rank', ma
 const FUEL_DEFAULT = {gas:{eff:12, price:1650, eu:'km/L', pu:'원/L', el:'연비', pl:'유가'}, diesel:{eff:14, price:1550, eu:'km/L', pu:'원/L', el:'연비', pl:'유가'},
   lpg:{eff:9, price:1050, eu:'km/L', pu:'원/L', el:'연비', pl:'LPG 가격'}, ev:{eff:5, price:350, eu:'km/kWh', pu:'원/kWh', el:'전비', pl:'충전 요금'}};
 S.cost = Object.assign({fuel:'gas', eff:12, price:1650, days:20, yearDays:190}, S.cost || {});
-S.w = Object.assign({time:3, cost:3, size:0, sizeDir:'big'}, S.w || {});
+S.w = Object.assign({time:3, cost:3, size:0, sizeDir:'big', pts:0}, S.w || {});
+if(S.cost.years == null) S.cost.years = 4;
+const DEFAULT_GRADE = {levels:[{id:'g1', name:'1급지', pts:1.5}, {id:'g2', name:'2급지', pts:1.9}, {id:'g3', name:'3급지', pts:2.3}, {id:'g4', name:'4급지', pts:2.7}],
+  sg:{'칠곡군':'g1','경산시':'g1','구미시':'g2','성주군':'g2','고령군':'g2','포항시':'g3','경주시':'g3','김천시':'g3','영천시':'g3','상주시':'g3','의성군':'g4','영주시':'g4','청송군':'g4'}};
+if(!S.grade) S.grade = JSON.parse(JSON.stringify(DEFAULT_GRADE));
+function gradeOf(sg){ const id = S.grade.sg[sg]; const lv = id && S.grade.levels.find(l => l.id === id); return lv || null; }
+const ptsOf = sg => { const g = gradeOf(sg); return g ? +g.pts || 0 : 0; };
+const fmtPt = n => (Math.round(n * 100) / 100).toString();
+const gradeChip = sg => { const g = gradeOf(sg); return g ? `<span class="gchip">${esc(g.name)} · ${fmtPt(g.pts)}점/년</span>` : ''; };
 let KEYS = Object.assign({js:'', rest:''}, load(LSK, {}));
 function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
 
@@ -559,7 +605,7 @@ function renderDetail(){
                       : `https://map.kakao.com/link/to/${encodeURIComponent(s.name)},${s.lat},${s.lng}`;
   const naverUrl = `nmap://route/car?${ab ? `slat=${ab.lat}&slng=${ab.lng}&sname=${encodeURIComponent(ab.name)}&` : ''}dlat=${s.lat}&dlng=${s.lng}&dname=${encodeURIComponent(s.name)}&appname=${encodeURIComponent(location.hostname || 'localhost')}`;
   d.innerHTML = `<button class="icon x" data-a="close">✕</button>
-    <div class="dn">${esc(s.name)} <span class="chip" style="--c:${COLORS[s.sg]}">${esc(s.sg)}</span></div>
+    <div class="dn">${esc(s.name)} <span class="chip" style="--c:${COLORS[s.sg]}">${esc(s.sg)}</span>${gradeChip(s.sg)}</div>
     <div class="ds">${esc(s.addr)}${tags ? ' · ' + esc(tags) : ''}</div>
     ${infoBlock(s)}
     <div class="dt">${times}</div>
@@ -622,7 +668,7 @@ function renderFavs(){
     const others = S.bases.map(b => `<span>🏠 ${esc(b.name)} ${timeCell(b, s)}</span>`).join('');
     return `<div class="card${S.sel === s.id ? ' sel' : ''}" data-id="${s.id}">
       <div class="r1"><span class="rank">${i + 1}</span><span class="nm" data-a="go">${esc(s.name)}</span><span class="chip" style="--c:${COLORS[s.sg]}">${esc(s.sg)}</span>${c ? `<span class="tmain">${fmtDur(c.sec)}</span>` : ''}</div>
-      ${infoLine(s) ? `<div class="times">${esc(infoLine(s))}</div>` : ''}
+      ${infoLine(s) || gradeOf(s.sg) ? `<div class="times">${gradeChip(s.sg)}${esc(infoLine(s))}</div>` : ''}
       ${others ? `<div class="times">${others}</div>` : ''}
       <textarea class="memo" rows="1" placeholder="메모 (예: 관사 있음, 학급 수, 통근 버스)" data-a="memo">${esc(f.memo)}</textarea>
       <div class="acts">
@@ -698,10 +744,14 @@ $('searchList').addEventListener('click', e => {
 });
 $('q').addEventListener('input', renderSearch);
 $('nearSort').addEventListener('change', renderSearch);
-['sgSel', 'sgSel2'].forEach(id => {
-  $(id).innerHTML = ['전체', ...SIGUNS].map(g => `<option value="${g}">${g === '전체' ? '경북 전체' : g} (${g === '전체' ? SCHOOLS.length : SCHOOLS.filter(s => s.sg === g).length})</option>`).join('');
-  $(id).addEventListener('change', e => setFilter(e.target.value));
-});
+function renderSgOptions(){
+  ['sgSel', 'sgSel2'].forEach(id => {
+    $(id).innerHTML = ['전체', ...SIGUNS].map(g => `<option value="${g}">${g === '전체' ? '경북 전체' : g} (${g === '전체' ? SCHOOLS.length : SCHOOLS.filter(s => s.sg === g).length})${g !== '전체' && gradeOf(g) ? ` · ${fmtPt(ptsOf(g))}점` : ''}</option>`).join('');
+    $(id).value = filterSg;
+  });
+}
+['sgSel', 'sgSel2'].forEach(id => $(id).addEventListener('change', e => setFilter(e.target.value)));
+renderSgOptions();
 
 /* ---------- bases ---------- */
 function renderBases(){
@@ -777,15 +827,41 @@ document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => {
 });
 
 /* ---------- settings / backup ---------- */
-function openSettings(){
+function fillKeyInputs(){
   $('kJs').value = KEYS.js; $('kRest').value = KEYS.rest;
   $('originTxt').textContent = location.protocol === 'file:' ? '(웹 주소로 열면 여기에 표시돼요)' : location.origin;
   $('fileWarn').style.display = location.protocol === 'file:' ? 'block' : 'none';
-  $('modal').style.display = 'flex';
 }
+function openSettings(){ switchView('set'); }
 $('btnSettings').onclick = openSettings;
-$('btnClose').onclick = () => $('modal').style.display = 'none';
-$('modal').addEventListener('click', e => { if(e.target.id === 'modal') $('modal').style.display = 'none'; });
+
+/* ---------- 급지 editor ---------- */
+function renderGradeEditor(){
+  $('lvList').innerHTML = S.grade.levels.map(l => `<div class="lvrow" data-id="${l.id}">
+      <input type="text" value="${esc(l.name)}" data-f="name" placeholder="급지 이름">
+      <label style="display:flex;align-items:center;gap:4px"><input type="number" step="0.1" min="0" value="${l.pts}" data-f="pts"><span class="u">점/년</span></label>
+      <button class="sm" data-a="del">삭제</button></div>`).join('');
+  const opts = l => `<option value="">미지정</option>` + S.grade.levels.map(v => `<option value="${v.id}" ${l === v.id ? 'selected' : ''}>${esc(v.name)} (${fmtPt(v.pts)})</option>`).join('');
+  $('sgGrade').innerHTML = SIGUNS.map(g => `<label><span>${g}</span><select data-sg="${g}">${opts(S.grade.sg[g] || '')}</select></label>`).join('');
+}
+function gradeChanged(){ save(); renderSgOptions(); renderFavs(); renderSearch(); if(S.sel) renderDetail(); }
+$('lvList').addEventListener('input', e => {
+  const row = e.target.closest('.lvrow'), f = e.target.dataset.f; if(!row || !f) return;
+  const lv = S.grade.levels.find(l => l.id === row.dataset.id);
+  lv[f] = f === 'pts' ? (parseFloat(e.target.value) || 0) : e.target.value;
+  gradeChanged();
+  document.querySelectorAll('#sgGrade option[value="' + lv.id + '"]').forEach(o => o.textContent = `${lv.name} (${fmtPt(lv.pts)})`);
+});
+$('lvList').addEventListener('click', e => {
+  if(!e.target.closest('[data-a=del]')) return;
+  const id = e.target.closest('.lvrow').dataset.id, lv = S.grade.levels.find(l => l.id === id);
+  const used = Object.keys(S.grade.sg).filter(g => S.grade.sg[g] === id);
+  if(!confirm(`'${lv.name}'을(를) 삭제할까요?` + (used.length ? `\n${used.join(', ')}은(는) 미지정이 됩니다.` : ''))) return;
+  S.grade.levels = S.grade.levels.filter(l => l.id !== id); used.forEach(g => delete S.grade.sg[g]);
+  renderGradeEditor(); gradeChanged();
+});
+$('btnAddLv').onclick = () => { const n = S.grade.levels.length + 1; S.grade.levels.push({id: uid(), name: `${n}급지`, pts: 0}); renderGradeEditor(); gradeChanged(); };
+$('sgGrade').addEventListener('change', e => { const sg = e.target.dataset.sg; if(!sg) return; if(e.target.value) S.grade.sg[sg] = e.target.value; else delete S.grade.sg[sg]; gradeChanged(); });
 $('btnSaveKeys').onclick = () => {
   KEYS = {js: $('kJs').value.trim(), rest: $('kRest').value.trim()};
   try { localStorage.setItem(LSK, JSON.stringify(KEYS)); } catch(e){}
@@ -814,7 +890,7 @@ function b64urlDecode(str){ str = str.replace(/-/g, '+').replace(/_/g, '/'); whi
   const bin = atob(str), out = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
 async function pipe(bytes, stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
 async function makeSyncLink(withKeys){
-  const payload = {v: 1, d: {favs: S.favs, bases: S.bases, active: S.active, cache: S.cache, sort: S.sort}};
+  const payload = {v: 1, d: {favs: S.favs, bases: S.bases, active: S.active, cache: S.cache, sort: S.sort, grade: S.grade, cost: S.cost, w: S.w}};
   if(withKeys) payload.k = KEYS;
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
   return location.origin + location.pathname + '#sync=j' + b64urlEncode(bytes);
@@ -836,7 +912,11 @@ async function importSync(src){
     const had = S.favs.length || S.bases.length;
     const msg = `다른 기기에서 보낸 설정을 불러올까요?\n\n· 희망학교 ${d.favs.length}곳\n· 근거지 ${d.bases.length}곳` + (p.k ? '\n· 카카오 키' : '') + (had ? '\n\n이 기기에 있던 희망학교·근거지는 덮어써집니다.' : '');
     if(!confirm(msg)) return false;
-    S = Object.assign({favs: [], bases: [], active: null, cache: {}, sort: 'rank'}, d); save();
+    S = Object.assign({favs: [], bases: [], active: null, cache: {}, sort: 'rank'}, d);
+    if(!S.grade) S.grade = JSON.parse(JSON.stringify(DEFAULT_GRADE));
+    S.cost = Object.assign({fuel:'gas', eff:12, price:1650, days:20, yearDays:190, years:4}, S.cost || {});
+    S.w = Object.assign({time:3, cost:3, size:0, sizeDir:'big', pts:0}, S.w || {});
+    save();
     if(p.k && p.k.js){ KEYS = {js: p.k.js || '', rest: p.k.rest || ''}; try { localStorage.setItem(LSK, JSON.stringify(KEYS)); } catch(e){} }
     alert('옮기기 완료! 이제 이 기기에서도 그대로 쓸 수 있어요.');
     return true;
@@ -864,6 +944,8 @@ function switchView(v){
   document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   $('app').style.display = v === 'map' ? 'flex' : 'none';
   $('cmp').style.display = v === 'cmp' ? 'block' : 'none';
+  $('setv').style.display = v === 'set' ? 'block' : 'none';
+  if(v === 'set'){ fillKeyInputs(); renderGradeEditor(); }
   if(v === 'map' && map){ const c = map.getCenter(); map.relayout(); map.setCenter(c); }
   if(v === 'cmp') renderCompare();
 }
@@ -887,9 +969,9 @@ function renderCompareBase(){
 }
 function syncCostInputs(){
   const C = S.cost, F = FUEL_DEFAULT[C.fuel];
-  $('cFuel').value = C.fuel; $('cEff').value = C.eff; $('cPrice').value = C.price; $('cDays').value = C.days; $('cYear').value = C.yearDays;
+  $('cFuel').value = C.fuel; $('cEff').value = C.eff; $('cPrice').value = C.price; $('cDays').value = C.days; $('cYear').value = C.yearDays; $('cYears').value = C.years;
   $('cEffLbl').textContent = `${F.el} (${F.eu})`; $('cPriceLbl').textContent = `${F.pl} (${F.pu})`;
-  ['Time', 'Cost', 'Size'].forEach(k => { const v = S.w[k.toLowerCase()]; $('w' + k).value = v; $('w' + k + 'V').textContent = v; });
+  ['Time', 'Cost', 'Size', 'Pts'].forEach(k => { const v = S.w[k.toLowerCase()]; $('w' + k).value = v; $('w' + k + 'V').textContent = v; });
   $('wSizeDir').value = S.w.sizeDir;
 }
 function renderCompare(){
@@ -902,15 +984,16 @@ function renderCompare(){
   if(!rows.length){ box.innerHTML = `<tr><td class="cempty">아직 희망학교가 없어요. 지도 탭에서 학교를 눌러 '희망학교 추가'를 해 주세요.</td></tr>`; $('chCost').innerHTML = $('chTime').innerHTML = ''; return; }
   rows.forEach(x => { x.m = metrics(x.s, ab); x.stu = x.s.info && x.s.info.stu != null ? x.s.info.stu : null; });
   // score
-  const W = S.w, wsum = (+W.time) + (+W.cost) + (+W.size);
+  const W = S.w, wsum = (+W.time) + (+W.cost) + (+W.size) + (+W.pts || 0);
+  rows.forEach(x => x.pts = ptsOf(x.s.sg));
   const ok = rows.filter(x => x.m);
   const rng = f => { const v = ok.map(f).filter(v => v != null); return [Math.min(...v), Math.max(...v)]; };
-  const [t0, t1] = rng(x => x.m.sec), [c0, c1] = rng(x => x.m.day), [z0, z1] = rng(x => x.stu);
+  const [t0, t1] = rng(x => x.m.sec), [c0, c1] = rng(x => x.m.day), [z0, z1] = rng(x => x.stu), [p0, p1] = rng(x => x.pts);
   const low = (v, a, b) => b > a ? (b - v) / (b - a) : 1, high = (v, a, b) => b > a ? (v - a) / (b - a) : 1;
   rows.forEach(x => {
     if(!x.m || !wsum){ x.score = null; return; }
     const sz = x.stu == null ? .5 : W.sizeDir === 'big' ? high(x.stu, z0, z1) : low(x.stu, z0, z1);
-    x.score = Math.round(100 * (W.time * low(x.m.sec, t0, t1) + W.cost * low(x.m.day, c0, c1) + W.size * sz) / wsum);
+    x.score = Math.round(100 * (W.time * low(x.m.sec, t0, t1) + W.cost * low(x.m.day, c0, c1) + W.size * sz + (W.pts || 0) * high(x.pts, p0, p1)) / wsum);
   });
   // columns
   const cols = [
@@ -924,6 +1007,7 @@ function renderCompare(){
     {k:'month', h:'월 통근비', v:x => x.m && x.m.month, best:'min', cell:(x, b) => `${fmtWon(x.m.month)}${b != null && x.m.month - b >= 1000 ? `<span class="sub">+${fmtWon(x.m.month - b)}</span>` : ''}`},
     {k:'year', h:'연 통근비', v:x => x.m && x.m.year, best:'min', cell:x => fmtWon(x.m.year)},
     {k:'monthMin', h:'월 통근 시간', v:x => x.m && x.m.monthMin, best:'min', cell:x => fmtHM(x.m.monthMin)},
+    {k:'pts', h:'전보점수', v:x => x.pts, best:'max', cell:x => { const g = gradeOf(x.s.sg); return g ? `${fmtPt(x.pts)}점/년<span class="sub">${esc(g.name)} · ${S.cost.years}년 ${fmtPt(x.pts * S.cost.years)}점</span>` : '<span class="sub">미지정</span>'; }},
     {k:'stu', h:'학생·학급·교원', v:x => x.stu, cell:x => x.stu == null ? '—' : `${x.stu}명<span class="sub">${x.s.info.cls}학급 · 교원 ${x.s.info.staff ? x.s.info.staff.total : x.s.info.tch}</span>`},
   ];
   const sort = S.cmpSort || {k: wsum ? 'score' : 'month', d: wsum ? -1 : 1};
@@ -934,7 +1018,7 @@ function renderCompare(){
   const bestOf = {}; cols.forEach(c => { if(!c.best) return; const v = rows.map(c.v).filter(v => v != null); if(v.length > 1) bestOf[c.k] = c.best === 'min' ? Math.min(...v) : Math.max(...v); });
   box.innerHTML = `<thead><tr>${cols.map(c => `<th class="${c.l ? 'l' : ''} ${c.k === sort.k ? 'sorted' : ''}" data-k="${c.k}">${c.h}${c.k === sort.k ? (sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>` +
     rows.map(x => `<tr>${cols.map(c => {
-      const v = c.v(x), need = !['rank', 'name', 'stu', 'score'].includes(c.k);
+      const v = c.v(x), need = !['rank', 'name', 'stu', 'score', 'pts'].includes(c.k);
       if(need && !x.m) return `<td class="na">${c.k === 'sec' ? '미계산' : '—'}</td>`;
       const best = bestOf[c.k] != null && v === bestOf[c.k];
       return `<td class="${c.l ? 'l' : ''} ${c.cls || ''} ${best ? 'best' : ''}">${c.cell(x, bestOf[c.k])}</td>`;
@@ -954,13 +1038,13 @@ $('cTable').addEventListener('click', e => {
   const go = e.target.closest('[data-go]'); if(go){ switchView('map'); selectSchool(go.dataset.go); return; }
   const th = e.target.closest('th[data-k]'); if(!th) return;
   const k = th.dataset.k, cur = S.cmpSort || {};
-  const defDir = ['score', 'stu'].includes(k) ? -1 : 1;
+  const defDir = ['score', 'stu', 'pts'].includes(k) ? -1 : 1;
   S.cmpSort = {k, d: cur.k === k ? -cur.d : defDir}; save(); renderCompare();
 });
 $('cBase').addEventListener('change', e => setActive(e.target.value));
 $('cFuel').addEventListener('change', e => { const F = FUEL_DEFAULT[e.target.value]; S.cost.fuel = e.target.value; S.cost.eff = F.eff; S.cost.price = F.price; save(); syncCostInputs(); renderCompare(); });
-[['cEff', 'eff'], ['cPrice', 'price'], ['cDays', 'days'], ['cYear', 'yearDays']].forEach(([id, k]) => $(id).addEventListener('input', e => { const v = parseFloat(e.target.value); if(v > 0){ S.cost[k] = v; save(); renderCompare(); } }));
-[['wTime', 'time'], ['wCost', 'cost'], ['wSize', 'size']].forEach(([id, k]) => $(id).addEventListener('input', e => { S.w[k] = +e.target.value; $(id + 'V').textContent = e.target.value; save(); renderCompare(); }));
+[['cEff', 'eff'], ['cPrice', 'price'], ['cDays', 'days'], ['cYear', 'yearDays'], ['cYears', 'years']].forEach(([id, k]) => $(id).addEventListener('input', e => { const v = parseFloat(e.target.value); if(v > 0){ S.cost[k] = v; save(); renderCompare(); } }));
+[['wTime', 'time'], ['wCost', 'cost'], ['wSize', 'size'], ['wPts', 'pts']].forEach(([id, k]) => $(id).addEventListener('input', e => { S.w[k] = +e.target.value; $(id + 'V').textContent = e.target.value; save(); renderCompare(); }));
 $('wSizeDir').addEventListener('change', e => { S.w.sizeDir = e.target.value; save(); renderCompare(); });
 $('cCalc').onclick = async () => {
   const ab = activeBase();
@@ -980,12 +1064,43 @@ $('cCalc').onclick = async () => {
   st.innerHTML = `완료` + (fail ? ` · <span class="err">실패 ${fail}건 (${esc(err)})</span>` : '');
 };
 
+/* ---------- compare → JPG ---------- */
+const H2C_URL = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+function loadScript(src){ return new Promise((ok, no) => { if(window.html2canvas) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+$('btnShot').onclick = async () => {
+  const btn = $('btnShot'), msg = $('shotMsg');
+  if(!S.favs.length) return alert('비교할 희망학교가 없어요.');
+  btn.disabled = true; msg.textContent = '이미지 만드는 중…';
+  try {
+    await loadScript(H2C_URL);
+    const ab = activeBase(), C = S.cost, F = FUEL_DEFAULT[C.fuel];
+    const now = new Date(), ds = `${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}`;
+    $('capHead').innerHTML = `<b>경북 관외전보 통근 비교</b><span>${ds} · 기준 근거지: ${esc(ab ? ab.name : '-')} · ${esc($('cFuel').selectedOptions[0].text)} ${F.el} ${C.eff}${F.eu}, ${C.price.toLocaleString()}${F.pu} · 월 ${C.days}일 / 연 ${C.yearDays}일 출근 · 예상 근무 ${C.years}년</span>`;
+    const canvas = await html2canvas(document.querySelector('#cmp .cwrap'), {
+      scale: 2, backgroundColor: '#f5f4ef', windowWidth: 1280, useCORS: true, logging: false,
+      onclone: doc => { doc.getElementById('cmp').classList.add('capturing'); doc.getElementById('cmp').style.overflow = 'visible'; }
+    });
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.92));
+    const name = `관외전보_비교_${now.toISOString().slice(0, 10)}.jpg`;
+    const file = new File([blob], name, {type: 'image/jpeg'});
+    const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+    if(mobile && navigator.canShare && navigator.canShare({files: [file]})){
+      try { await navigator.share({files: [file], title: '관외전보 통근 비교'}); } catch(e){}
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    }
+    msg.textContent = '저장했어요';
+  } catch(e){ msg.textContent = ''; alert('이미지를 만들지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.'); }
+  btn.disabled = false; setTimeout(() => msg.textContent = '', 4000);
+};
+
 /* ---------- boot ---------- */
 (async () => {
   await readSyncHash();
   $('meta').textContent = `경북 초등학교 ${SCHOOLS.length}곳 · 학교위치 표준데이터 ${DATA_DATE} 기준`;
   renderTabs(); renderBases(); renderCompareBase(); syncCostInputs();
-  switchView(S.view === 'cmp' ? 'cmp' : 'map');
+  switchView(['cmp', 'set'].includes(S.view) ? S.view : 'map');
   renderFavs(); renderSearch();
   loadSDK();
 })();
