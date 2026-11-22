@@ -502,8 +502,25 @@ const BY_ID = Object.fromEntries(SCHOOLS.map(s => [s.id, s]));
 const SIGUNS = [...new Set(SCHOOLS.map(s => s.sg))].sort((a,b) => a.localeCompare(b,'ko'));
 const COLORS = {};
 const CHIPCSS = {};
-SIGUNS.forEach((g,i) => { const h = Math.round(((i*7) % SIGUNS.length) * 360 / SIGUNS.length);
-  COLORS[g] = `hsl(${h},62%,44%)`; CHIPCSS[g] = `--c:${COLORS[g]};--cb:hsl(${h},62%,94%);--ct:hsl(${h},62%,28%)`; });
+// 맞닿은 시·군끼리 색상(hue)이 최대한 멀어지도록 배정
+const ADJ = {'포항시':['경주시','영천시','청송군','영덕군'],'경주시':['포항시','영천시','청도군'],'김천시':['상주시','구미시','성주군'],
+  '안동시':['예천군','영주시','봉화군','영양군','청송군','의성군'],'구미시':['김천시','상주시','의성군','칠곡군','성주군'],'영주시':['봉화군','안동시','예천군'],
+  '영천시':['포항시','경주시','청송군','의성군','경산시','청도군'],'상주시':['문경시','예천군','의성군','구미시','김천시'],'문경시':['상주시','예천군'],
+  '경산시':['영천시','청도군'],'의성군':['안동시','예천군','상주시','구미시','청송군','영천시'],'청송군':['안동시','영양군','영덕군','포항시','영천시','의성군'],
+  '영양군':['봉화군','울진군','영덕군','청송군','안동시'],'영덕군':['영양군','울진군','포항시','청송군'],'청도군':['경산시','경주시','영천시'],
+  '고령군':['성주군'],'성주군':['고령군','김천시','칠곡군','구미시'],'칠곡군':['구미시','성주군'],'예천군':['문경시','영주시','안동시','의성군','상주시'],
+  '봉화군':['영주시','안동시','영양군','울진군'],'울진군':['봉화군','영양군','영덕군'],'울릉군':[]};
+(() => {
+  const n = SIGUNS.length, free = Array.from({length: n}, (_, i) => Math.round(i * 360 / n)), H = {};
+  const hd = (a, b) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
+  [...SIGUNS].sort((a, b) => (ADJ[b] || []).length - (ADJ[a] || []).length || a.localeCompare(b, 'ko')).forEach(g => {
+    const nb = (ADJ[g] || []).filter(x => H[x] != null).map(x => H[x]);
+    let best = 0, bs = -1; free.forEach((h, i) => { const s = nb.length ? Math.min(...nb.map(v => hd(h, v))) : 180; if(s > bs){ bs = s; best = i; } });
+    H[g] = free.splice(best, 1)[0];
+  });
+  SIGUNS.forEach(g => { const h = H[g], l = [40, 46, 52][Math.round(h / (360 / n)) % 3];
+    COLORS[g] = `hsl(${h},64%,${l}%)`; CHIPCSS[g] = `--c:${COLORS[g]};--cb:hsl(${h},64%,94%);--ct:hsl(${h},64%,28%)`; });
+})();
 
 /* ---------- storage ---------- */
 const LS = 'gbJeonbo.v1', LSK = 'gbJeonbo.keys';
@@ -1345,7 +1362,8 @@ async function drawMapPanel(PW, PH){
   g.fillText('희망학교 지도', CX + 16, CY + 30);
   const MX = CX + 16, MY = CY + 46, MW = CW - 32, MH = CH - 46 - 74;
   // bounds from favs + bases
-  const pts = S.favs.map(f => BY_ID[f.id]).filter(Boolean).concat(S.bases);
+  const ab0 = activeBase(), shownBases = ab0 ? [ab0] : [];
+  const pts = S.favs.map(f => BY_ID[f.id]).filter(Boolean).concat(shownBases);
   const src = pts.length ? pts : SCHOOLS.filter(s => s.sg !== '울릉군');
   let la0 = Math.min(...src.map(p => p.lat)), la1 = Math.max(...src.map(p => p.lat)), lo0 = Math.min(...src.map(p => p.lng)), lo1 = Math.max(...src.map(p => p.lng));
   const cLat = (la0 + la1) / 2, cLng = (lo0 + lo1) / 2, kx = Math.cos(cLat * Math.PI / 180);
@@ -1375,16 +1393,16 @@ async function drawMapPanel(PW, PH){
     g.globalAlpha = .4; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fillStyle = COLORS[s.sg]; g.fill(); g.globalAlpha = 1; });
   // bases
   const ab = activeBase();
-  S.bases.forEach(b => { const [x, y] = P(b.lat, b.lng);
+  shownBases.forEach(b => { const [x, y] = P(b.lat, b.lng);
     g.beginPath(); g.arc(x, y, 4, 0, 7); g.fillStyle = ab && ab.id === b.id ? '#1f6f5c' : '#1c2320'; g.fill();
     pill(g, '🏠 ' + b.name, x, y - 32, ab && ab.id === b.id ? '#1f6f5c' : '#1c2320', '#fff', 13); });
   // favorites (draw last rank first so #1 is on top)
   S.favs.map((f, i) => ({s: BY_ID[f.id], r: i + 1})).filter(x => x.s).reverse().forEach(({s, r}) => {
     const [x, y] = P(s.lat, s.lng);
     g.beginPath(); g.arc(x, y, 14, 0, 7); g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 6; g.fill(); g.shadowBlur = 0;
-    g.beginPath(); g.arc(x, y, 11.5, 0, 7); g.fillStyle = '#d93025'; g.fill();
+    g.beginPath(); g.arc(x, y, 11.5, 0, 7); g.fillStyle = COLORS[s.sg]; g.fill();
     g.fillStyle = '#fff'; g.font = `800 13px ${CFONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(r), x, y + 1);
-    pill(g, short(s.name), x, y + 17, '#d93025', '#fff', 12);
+    pill(g, short(s.name), x, y + 17, COLORS[s.sg], '#fff', 12);
   });
   g.restore();
   // scale bar
@@ -1395,8 +1413,8 @@ async function drawMapPanel(PW, PH){
   let ly = MY + MH + 26; g.textBaseline = 'middle'; g.textAlign = 'left';
   const leg = (draw, label, x) => { draw(x, ly); g.fillStyle = '#4a4f4c'; g.font = `500 12px ${CFONT}`; g.fillText(label, x + 20, ly); return x + 20 + g.measureText(label).width + 22; };
   let lx = MX;
-  lx = leg((x, y) => { g.beginPath(); g.arc(x + 7, y, 7, 0, 7); g.fillStyle = '#d93025'; g.fill(); }, '희망학교 (숫자 = 희망 순위)', lx);
-  lx = leg((x, y) => { rrect(g, x, y - 7, 14, 14, 4); g.fillStyle = '#1f6f5c'; g.fill(); }, '근거지 (초록 = 비교 기준)', lx);
+  lx = leg((x, y) => { const cs = [...new Set(S.favs.map(f => BY_ID[f.id]).filter(Boolean).map(s => COLORS[s.sg]))].slice(0, 3); (cs.length ? cs : ['#888']).forEach((c, i) => { g.beginPath(); g.arc(x + 1 + i * 4, y, 5.5, 0, 7); g.fillStyle = c; g.fill(); }); }, '희망학교 (숫자 = 희망 순위, 색 = 시·군)', lx + 6);
+  lx = leg((x, y) => { rrect(g, x, y - 7, 14, 14, 4); g.fillStyle = '#1f6f5c'; g.fill(); }, '기준 근거지', lx);
   lx = leg((x, y) => { g.globalAlpha = .5; g.beginPath(); g.arc(x + 7, y, 3, 0, 7); g.fillStyle = '#888'; g.fill(); g.globalAlpha = 1; }, '그 밖의 초등학교', lx);
   g.fillStyle = '#8a8f8c'; g.font = `400 11px ${CFONT}`; g.fillText(geo ? '시·군 경계: 통계청 행정구역 경계(2013) · 학교 위치: 학교위치 표준데이터' : '시·군 경계 데이터를 불러오지 못해 경계선 없이 그렸어요', MX, ly + 24);
   return cv;
