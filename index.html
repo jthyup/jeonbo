@@ -642,6 +642,19 @@ function getTime(b, s, force){
   const p = computePair(b, s).finally(() => inflight.delete(k));
   inflight.set(k, p); return p;
 }
+// 저장 이미지용 출근 경로 모양 (근거지 → 학교), 간단히 줄여서 저장
+async function getRouteShape(b, s){
+  S.routes = S.routes || {};
+  const k = ck(b, s), bk = `${b.lat.toFixed(5)},${b.lng.toFixed(5)}`, c = S.routes[k];
+  if(c && c.b === bk) return c.p;
+  const r = await fetchRoute(b, s, true), out = [];
+  let last = null;
+  (r.sections || []).forEach(sec => (sec.roads || []).forEach(rd => { for(let i = 0; i < rd.vertexes.length; i += 2){
+    const lng = rd.vertexes[i], lat = rd.vertexes[i + 1];
+    if(!last || Math.abs(lat - last[0]) + Math.abs(lng - last[1]) > 0.0025){ last = [+lat.toFixed(5), +lng.toFixed(5)]; out.push(last); } } }));
+  out.push([s.lat, s.lng]);
+  S.routes[k] = {b: bk, p: out}; save(); return out;
+}
 function commuteLabel(){ return S.futureOK === false ? '실시간 교통 기준 (이 키로는 출발시각 지정이 안 돼요)' : `평일(월~금) 출근 ${S.commute.out}·퇴근 ${S.commute.back} 출발 평균`; }
 function timeCell(b, s){
   const c = getC(b, s);
@@ -1391,6 +1404,14 @@ async function drawMapPanel(PW, PH){
   const favSet = new Set(S.favs.map(f => f.id));
   SCHOOLS.forEach(s => { if(favSet.has(s.id)) return; const [x, y] = P(s.lat, s.lng); if(x < MX || x > MX + MW || y < MY || y > MY + MH) return;
     g.globalAlpha = .4; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fillStyle = COLORS[s.sg]; g.fill(); g.globalAlpha = 1; });
+  // commute routes (출근길만)
+  if(ab0) S.favs.map(f => BY_ID[f.id]).filter(Boolean).forEach(s => {
+    const c = S.routes && S.routes[ck(ab0, s)]; if(!c || !c.p || c.p.length < 2) return;
+    g.beginPath(); [[ab0.lat, ab0.lng], ...c.p].forEach((q, i) => { const [x, y] = P(q[0], q[1]); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 6.5; g.stroke();
+    g.strokeStyle = COLORS[s.sg]; g.globalAlpha = .85; g.lineWidth = 3.4; g.stroke(); g.globalAlpha = 1;
+  });
   // bases
   const ab = activeBase();
   shownBases.forEach(b => { const [x, y] = P(b.lat, b.lng);
@@ -1416,7 +1437,9 @@ async function drawMapPanel(PW, PH){
   lx = leg((x, y) => { const cs = [...new Set(S.favs.map(f => BY_ID[f.id]).filter(Boolean).map(s => COLORS[s.sg]))].slice(0, 3); (cs.length ? cs : ['#888']).forEach((c, i) => { g.beginPath(); g.arc(x + 1 + i * 4, y, 5.5, 0, 7); g.fillStyle = c; g.fill(); }); }, '희망학교 (숫자 = 희망 순위, 색 = 시·군)', lx + 6);
   lx = leg((x, y) => { rrect(g, x, y - 7, 14, 14, 4); g.fillStyle = '#1f6f5c'; g.fill(); }, '기준 근거지', lx);
   lx = leg((x, y) => { g.globalAlpha = .5; g.beginPath(); g.arc(x + 7, y, 3, 0, 7); g.fillStyle = '#888'; g.fill(); g.globalAlpha = 1; }, '그 밖의 초등학교', lx);
-  g.fillStyle = '#8a8f8c'; g.font = `400 11px ${CFONT}`; g.fillText(geo ? '시·군 경계: 통계청 행정구역 경계(2013) · 학교 위치: 학교위치 표준데이터' : '시·군 경계 데이터를 불러오지 못해 경계선 없이 그렸어요', MX, ly + 24);
+  const hasRoute = ab0 && S.favs.some(f => S.routes && S.routes[ck(ab0, BY_ID[f.id] || {id: ''})]);
+  g.fillStyle = '#6a716d'; g.font = `500 11px ${CFONT}`; if(hasRoute) g.fillText('※ 경로는 출근길(근거지 → 학교)만 그립니다.', MX, ly + 22);
+  g.fillStyle = '#8a8f8c'; g.font = `400 11px ${CFONT}`; g.fillText(geo ? '시·군 경계: 통계청 행정구역 경계(2013) · 학교 위치: 학교위치 표준데이터' : '시·군 경계 데이터를 불러오지 못해 경계선 없이 그렸어요', MX, ly + (hasRoute ? 40 : 24));
   return cv;
 }
 
@@ -1474,6 +1497,13 @@ $('btnShot').onclick = async () => {
       scale: 2, backgroundColor: '#f5f4ef', windowWidth: 1280, useCORS: true, logging: false,
       onclone: doc => { doc.getElementById('cmp').classList.add('capturing'); doc.getElementById('cmp').style.overflow = 'visible'; }
     });
+    const abR = activeBase();
+    if(abR && KEYS.rest){
+      const need = S.favs.map(f => BY_ID[f.id]).filter(s => s && !(S.routes && S.routes[ck(abR, s)] && S.routes[ck(abR, s)].b === `${abR.lat.toFixed(5)},${abR.lng.toFixed(5)}`));
+      let done = 0;
+      await pool(need.map(s => async () => { try { await getRouteShape(abR, s); } catch(e){} msg.textContent = `출근 경로 불러오는 중… ${++done}/${need.length}`; }), 3);
+      msg.textContent = '이미지 만드는 중…';
+    }
     const cmpW = canvas.width / 2, cmpH = canvas.height / 2, PW = Math.round(cmpW * .72);
     const PH = Math.max(cmpH, 700);
     const mapCv = await drawMapPanel(PW, PH);
