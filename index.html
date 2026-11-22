@@ -178,6 +178,8 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
     <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button id="btnCopyLink">📋 복사</button><button id="btnShareLink" style="display:none">공유하기</button></div>
     <div class="warnbox" id="syncWarn">이 링크에는 카카오 키가 들어 있어요. 나와의 채팅에만 보내고 다른 사람에게는 보내지 마세요.</div>
   </div>
+  <div class="hint" style="margin-top:12px"><b>링크를 눌러도 안 옮겨질 때</b>: 카톡에서 링크를 길게 눌러 복사한 뒤 아래에 붙여넣으세요.</div>
+  <div style="display:flex;gap:6px;margin-top:6px"><input type="text" id="pasteSync" placeholder="옮기기 링크 붙여넣기"><button id="btnPasteSync">불러오기</button></div>
   <div class="sec" style="margin-top:22px">백업</div>
   <div class="hint">희망학교·메모·근거지·계산된 소요시간을 파일로 내보내거나 다른 브라우저에서 불러올 수 있어요. 키는 포함되지 않습니다.</div>
   <div style="display:flex;gap:8px;margin-top:8px"><button id="btnExport">⬇ 내보내기</button><button id="btnImport">⬆ 불러오기</button><input type="file" id="fileImport" accept=".json,application/json" hidden></div>
@@ -589,13 +591,18 @@ async function pipe(bytes, stream){ return new Uint8Array(await new Response(new
 async function makeSyncLink(withKeys){
   const payload = {v: 1, d: {favs: S.favs, bases: S.bases, active: S.active, cache: S.cache, sort: S.sort}};
   if(withKeys) payload.k = KEYS;
-  let bytes = new TextEncoder().encode(JSON.stringify(payload)), tag = 'j';
-  if(window.CompressionStream){ try { bytes = await pipe(bytes, new CompressionStream('deflate-raw')); tag = 'z'; } catch(e){} }
-  return location.origin + location.pathname + '#sync=' + tag + b64urlEncode(bytes);
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  return location.origin + location.pathname + '#sync=j' + b64urlEncode(bytes);
 }
 async function readSyncHash(){
-  const m = location.hash.match(/^#sync=([jz])(.+)$/); if(!m) return;
-  history.replaceState(null, '', location.pathname + location.search);
+  if(!/^#sync=/.test(location.hash)) return;
+  const src = location.hash; history.replaceState(null, '', location.pathname + location.search);
+  return importSync(src);
+}
+async function importSync(src){
+  const m = String(src).trim().match(/sync=([jz])([A-Za-z0-9_-]+)/);
+  if(!m){ alert('옮기기 링크가 아니에요. 링크 전체를 복사했는지 확인해 주세요.'); return false; }
+  if(m[1] === 'z' && !window.DecompressionStream){ alert('이 브라우저에서는 예전 형식 링크를 열 수 없어요. PC에서 링크를 새로 만들어 보내 주세요.'); return false; }
   try {
     let bytes = b64urlDecode(m[2]);
     if(m[1] === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
@@ -603,12 +610,14 @@ async function readSyncHash(){
     if(!Array.isArray(d.favs) || !Array.isArray(d.bases)) throw 0;
     const had = S.favs.length || S.bases.length;
     const msg = `다른 기기에서 보낸 설정을 불러올까요?\n\n· 희망학교 ${d.favs.length}곳\n· 근거지 ${d.bases.length}곳` + (p.k ? '\n· 카카오 키' : '') + (had ? '\n\n이 기기에 있던 희망학교·근거지는 덮어써집니다.' : '');
-    if(!confirm(msg)) return;
+    if(!confirm(msg)) return false;
     S = Object.assign({favs: [], bases: [], active: null, cache: {}, sort: 'rank'}, d); save();
     if(p.k && p.k.js){ KEYS = {js: p.k.js || '', rest: p.k.rest || ''}; try { localStorage.setItem(LSK, JSON.stringify(KEYS)); } catch(e){} }
     alert('옮기기 완료! 이제 이 기기에서도 그대로 쓸 수 있어요.');
-  } catch(e){ alert('링크를 읽지 못했어요. 링크가 중간에 잘리지 않았는지 확인해 주세요.'); }
+    return true;
+  } catch(e){ alert('링크를 읽지 못했어요. 링크가 중간에 잘리지 않았는지 확인해 주세요.'); return false; }
 }
+$('btnPasteSync').onclick = async () => { const v = $('pasteSync').value; if(!v.trim()) return; if(await importSync(v)) location.reload(); };
 $('btnSync').onclick = async () => {
   const withKeys = $('syncKeys').checked;
   $('syncLink').value = await makeSyncLink(withKeys);
