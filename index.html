@@ -90,11 +90,11 @@ details.more summary{cursor:pointer;color:var(--accent);padding:2px 0}
 #detail{max-height:calc(100% - 24px);overflow:auto}
 /* pins */
 .pin{width:11px;height:11px;border-radius:50%;background:var(--c);border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.28);cursor:pointer;position:relative}
-.pin .lb{display:none;position:absolute;left:13px;top:-5px;white-space:nowrap;font-size:11px;background:rgba(255,255,255,.92);padding:0 4px;border-radius:4px;color:#222;pointer-events:none}
+.pin .lb{display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);white-space:nowrap;font-size:11px;background:rgba(255,255,255,.92);padding:0 4px;border-radius:4px;color:#222;pointer-events:none}
 .labels .pin .lb{display:block}
 .pin.fav{width:auto;height:auto;background:none;border:0;box-shadow:none;color:var(--star);font-size:24px;line-height:1;text-shadow:0 0 2px #fff,0 0 2px #fff,0 1px 4px rgba(0,0,0,.45)}
 .pin.fav::before{content:"★"}
-.pin.fav .lb{display:block;font-size:12px;font-weight:600;top:3px;left:24px;text-shadow:none}
+.pin.fav .lb{display:block;font-size:12px;font-weight:600;top:24px;text-shadow:none}
 .pin.sel{outline:3px solid rgba(31,111,92,.55);outline-offset:2px}
 .pin.fav.sel{outline:0;transform:scale(1.25)}
 .home{display:inline-block;background:var(--ink);color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);position:relative;top:-14px}
@@ -314,7 +314,7 @@ function initMap(){
   refreshPins(); refreshBaseMarkers(); updLabels();
   if(S.sel && BY_ID[S.sel]) renderDetail();
 }
-function updLabels(){ if(map) $('map').classList.toggle('labels', map.getLevel() <= 7); }
+function updLabels(){ if(map) $('map').classList.toggle('labels', map.getLevel() <= 7 || filterSg !== '전체'); }
 function refreshPins(){
   if(!map) return;
   SCHOOLS.forEach(s => {
@@ -340,7 +340,7 @@ function refreshBaseMarkers(){
 }
 function setFilter(sg){
   filterSg = sg; $('sgSel').value = sg; $('sgSel2').value = sg;
-  refreshPins(); renderSearch();
+  refreshPins(); renderSearch(); updLabels();
   if(map && sg !== '전체'){
     const b = new kakao.maps.LatLngBounds();
     SCHOOLS.filter(s => s.sg === sg).forEach(s => b.extend(new kakao.maps.LatLng(s.lat, s.lng)));
