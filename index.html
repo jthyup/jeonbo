@@ -2,14 +2,19 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="관외전보">
 <title>경북 관외전보 도우미</title>
 <style>
 :root{--bg:#f5f4ef;--panel:#fff;--ink:#1c2320;--sub:#6a716d;--line:#e3e1da;--accent:#1f6f5c;--accent2:#e6f1ed;--star:#e2a100;--warn:#b3412f}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh}
-#top{height:50px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;background:var(--panel);border-bottom:1px solid var(--line);z-index:10}
+#top{height:calc(50px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);flex:none;display:flex;align-items:center;gap:12px;padding-left:16px;padding-right:12px;background:var(--panel);border-bottom:1px solid var(--line);z-index:10}
 #top .brand{font-weight:700;font-size:15px;white-space:nowrap}
 #views{display:flex;background:#efede6;border-radius:9px;padding:3px;margin-left:auto}
 #views button{border:0;background:none;padding:6px 16px;border-radius:7px;font-size:14px;color:var(--sub)}
@@ -55,8 +60,22 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 .cbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px}
 .caphead{display:none}
 .capturing .cwrap{width:1180px;max-width:none}
-.capturing .cbar,.capturing #cCalc,.capturing #cStatus,.capturing .tip{display:none!important}
-.capturing .caphead{display:block;margin-bottom:12px}
+.capturing .cbar,.capturing #cCalc,.capturing #cStatus,.capturing .tip,.capturing .c-cond,.capturing .c-w,.capturing .caphead{display:none!important}
+.capturing .cwrap{padding-top:0}
+.capturing .ccard h2{font-size:18px}
+.capturing #cTable{font-size:15px}
+.capturing #cTable th{font-size:13px}
+.capturing #cTable td{padding:11px 8px}
+.capturing #cTable td.sch .nm{font-size:17px;font-weight:700}
+.capturing #cTable td.sch{min-width:200px}
+.capturing .rk{width:26px;height:26px;font-size:13px}
+.capturing .ccard h3{font-size:17px}
+.capturing .legend{font-size:14px}
+.capturing .bars{font-size:15px;gap:9px 12px}
+.capturing .bars .bl{max-width:190px;font-weight:600}
+.capturing .bars .stack{height:24px}
+.capturing .bars .val{font-size:14px;color:#1c2320;font-weight:600}
+.capturing .caphead-x{display:block}
 .capturing .caphead b{font-size:18px}
 .capturing .caphead span{display:block;color:var(--sub);font-size:13px;margin-top:3px}
 .capturing .tblwrap{overflow:visible}
@@ -72,7 +91,7 @@ header h1{font-size:16px;margin:0;flex:1}
 .baserow label{white-space:nowrap;color:var(--sub);font-size:12px;width:62px;flex:none}
 .baserow .sm{padding:5px 9px;font-size:13px}
 select,input,textarea,button{font:inherit;color:inherit}
-select,input[type=text],input[type=password],input[type=number],textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
+select,input[type=text],input[type=password],input[type=number],input[type=time],textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
 textarea{resize:vertical;min-height:34px;font-size:13px}
 button,.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;color:inherit}
 button:hover,.btn:hover{border-color:#c9c6bc}
@@ -144,7 +163,22 @@ nav.tabs button.on{color:var(--ink);border-bottom-color:var(--accent);font-weigh
 #map.m-blank img[src*="daumcdn.net/map_"],#map.m-blank img[src*="kakaocdn.net/map_"]{opacity:0}
 .sglabel{font-size:13px;font-weight:700;color:#444;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none;white-space:nowrap}
 .sglabel.on{color:var(--accent);font-size:15px}
-@media (max-width:820px){#maptype .seg button{padding:6px 7px;font-size:12px}}
+#btnLayers{display:none}
+#maptype .lpanel{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+@media (max-width:820px){
+  #mapfilter{top:8px;left:8px}
+  #mapfilter select{font-size:13px;padding:7px 6px 7px 9px;max-width:150px}
+  #btnOnlyFav{font-size:12px;padding:7px 9px}
+  #maptype{top:8px;right:8px}
+  #btnLayers{display:inline-flex;border:0;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:7px 10px;font-size:12px;font-weight:600}
+  #maptype.open #btnLayers{background:var(--ink);color:#fff}
+  #maptype.open .car{display:inline-block;transform:rotate(180deg)}
+  #maptype .lpanel{display:none;background:#fff;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.2);padding:8px;align-items:stretch;gap:4px;min-width:210px}
+  #maptype.open .lpanel{display:flex}
+  #maptype .lpanel .seg{box-shadow:none;border:1px solid var(--line)}
+  #maptype .lpanel .seg button{flex:1;padding:7px 4px;font-size:12px}
+  #maptype .lpanel .bchk{box-shadow:none;padding:7px 4px;font-size:13px}
+}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .kpi{background:#f7f6f2;border-radius:8px;padding:6px 4px;text-align:center}
 .kpi b{display:block;font-size:15px}
@@ -207,7 +241,7 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
 .warnbox{background:#fbeee9;color:var(--warn);border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px;line-height:1.5}
 @media (max-width:820px){
   #app{flex-direction:column}
-  #top{gap:8px;padding:0 6px 0 12px}
+  #top{gap:8px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
   #top .brand{font-size:13px}
   #views button{padding:5px 12px}
   #mapwrap{order:-1;flex:none;height:52vh;height:52dvh}
@@ -270,9 +304,12 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
     <div id="mapmsg">지도를 불러오는 중…</div>
     <div id="mapfilter"><select id="sgSel2"></select><button id="btnOnlyFav" title="희망학교만 지도에 표시">희망학교만</button></div>
     <div id="maptype">
+      <button id="btnLayers" type="button">🗺 지도 설정 <span class="car">▾</span></button>
+      <div class="lpanel">
       <div class="seg"><button data-mode="road">기본</button><button data-mode="sky">스카이뷰</button><button data-mode="simple">단순</button><button data-mode="blank">경계만</button></div>
       <label class="bchk"><input type="checkbox" id="chkBounds"> 시·군 경계선</label>
       <label class="bchk"><input type="checkbox" id="chkDim"> 희망학교 외 연하게</label>
+      </div>
     </div>
     <div id="pickbar">지도를 눌러 근거지 위치를 고르세요 <button id="btnPickCancel">취소</button></div>
     <div id="detail"></div>
@@ -282,7 +319,7 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
 <div id="cmp" style="display:none"><div class="cwrap">
   <div class="cbar"><button id="btnShot">🖼 이미지(JPG)로 저장</button><span class="hint" id="shotMsg"></span></div>
   <div class="caphead" id="capHead"></div>
-  <section class="ccard">
+  <section class="ccard c-cond">
     <h2>통근 조건 <span class="hint" id="cUser"></span></h2>
     <div class="cgrid">
       <label>기준 근거지<select id="cBase"></select></label>
@@ -293,10 +330,10 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
       <label>연 출근일<input type="number" id="cYear" min="1" max="366"></label>
       <label>예상 근무 연수<input type="number" id="cYears" min="1" max="10" step="1"></label>
     </div>
-    <div class="hint" style="margin-top:8px">유가는 예시값이에요. 오피넷(opinet.co.kr)에서 경북 평균가를 확인해 넣으세요. 귀갓길도 출근길과 같은 시간·톨비로 계산합니다.</div>
+    <div class="hint" style="margin-top:8px">유가는 예시값이에요. 오피넷(opinet.co.kr)에서 경북 평균가를 확인해 넣으세요. 출근은 근거지에서, 퇴근은 학교에서 출발하는 다음 주 월~금 예상 시간의 평균이에요(출발 시각은 설정 탭에서 바꿀 수 있어요).</div>
     <div class="toolbar" style="margin:10px 0 0"><button id="cCalc" class="primary">⏱ 소요시간·톨비 계산</button><span id="cStatus" class="hint"></span></div>
   </section>
-  <section class="ccard">
+  <section class="ccard c-w">
     <h2>종합 점수 기준 <span class="hint">중요한 만큼 올리세요 (0이면 반영 안 함)</span></h2>
     <div class="wgrid">
       <label>통근 시간 <input type="range" id="wTime" min="0" max="5"><b id="wTimeV"></b></label>
@@ -379,6 +416,15 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
     <div class="sggrid" id="sgGrade"></div>
     <div class="hint" style="margin-top:8px">'미지정'인 시·군은 전보점수 0점으로 계산해요. 바꾸면 바로 저장되고 지도·비교 탭에 반영됩니다.</div>
   </section>
+  <section class="ccard">
+    <h2>출퇴근 시각 <span class="hint">다음 주 월~금 이 시각에 출발했을 때의 예상 시간을 평균내요</span></h2>
+    <div class="cgrid" style="grid-template-columns:repeat(2,minmax(0,220px))">
+      <label>출근 (근거지 출발)<input type="time" id="tOut"></label>
+      <label>퇴근 (학교 출발)<input type="time" id="tBack"></label>
+    </div>
+    <div class="hint" id="tNote" style="margin-top:8px"></div>
+    <button class="sm" id="btnFutureRetry" style="margin-top:6px;display:none">출발시각 지정 다시 시도</button>
+  </section>
   <section class="ccard kbox">
   <h2>카카오 키</h2>
   <div class="hint">카카오 디벨로퍼스에서 받은 키를 넣어 주세요. 키는 이 브라우저에만 저장되고 HTML 파일 안에는 들어가지 않습니다.</div>
@@ -454,6 +500,7 @@ const FUEL_DEFAULT = {gas:{eff:12, price:1650, eu:'km/L', pu:'원/L', el:'연비
 S.cost = Object.assign({fuel:'gas', eff:12, price:1650, days:20, yearDays:190}, S.cost || {});
 S.w = Object.assign({time:3, cost:3, size:0, sizeDir:'big', pts:0}, S.w || {});
 if(S.cost.years == null) S.cost.years = 4;
+S.commute = Object.assign({out:'07:30', back:'16:30'}, S.commute || {});
 const DEFAULT_GRADE = {levels:[{id:'g1', name:'1급지', pts:1.5}, {id:'g2', name:'2급지', pts:1.9}, {id:'g3', name:'3급지', pts:2.3}, {id:'g4', name:'4급지', pts:2.7}],
   sg:{'칠곡군':'g1','경산시':'g1','구미시':'g2','성주군':'g2','고령군':'g2','포항시':'g3','경주시':'g3','김천시':'g3','영천시':'g3','상주시':'g3','의성군':'g4','영주시':'g4','청송군':'g4'}};
 if(!S.grade) S.grade = JSON.parse(JSON.stringify(DEFAULT_GRADE));
@@ -492,30 +539,74 @@ const inflight = new Map();
 function httpMsg(st){
   return ({401:'REST API 키가 올바르지 않아요', 403:'권한 없음: 카카오맵 사용 설정(ON)을 확인하세요', 429:'오늘 무료 사용량을 다 썼어요'}[st]) || `오류 ${st}`;
 }
-async function fetchRoute(b, s, full){
+async function fetchRoute(b, s, full){   // live route with geometry (for drawing only)
   if(!KEYS.rest) throw new Error('REST API 키가 필요해요 (⚙️ 설정)');
-  const u = `https://apis-navi.kakaomobility.com/v1/directions?origin=${b.lng},${b.lat}&destination=${s.lng},${s.lat}&priority=RECOMMEND${full ? '' : '&summary=true'}`;
+  const rt = await callNavi('/v1/directions', `origin=${b.lng},${b.lat}&destination=${s.lng},${s.lat}&priority=RECOMMEND${full ? '' : '&summary=true'}`);
+  return {sec: rt.summary.duration, m: rt.summary.distance, sections: rt.sections};
+}
+async function callNavi(path, qs){
   let r;
-  try { r = await fetch(u, {headers:{Authorization:'KakaoAK ' + KEYS.rest}}); }
+  try { r = await fetch(`https://apis-navi.kakaomobility.com${path}?${qs}`, {headers:{Authorization:'KakaoAK ' + KEYS.rest}}); }
   catch(e){ throw new Error('호출 실패 (네트워크 또는 브라우저 차단)'); }
   if(!r.ok){ let m=''; try { const j = await r.json(); m = j.msg || j.message || ''; } catch(e){}
-    throw new Error(httpMsg(r.status) + (m ? ` – ${m}` : '')); }
+    const err = new Error(httpMsg(r.status) + (m ? ` – ${m}` : '')); err.status = r.status; throw err; }
   const j = await r.json(); const rt = j.routes && j.routes[0];
-  if(!rt || rt.result_code !== 0) throw new Error(rt ? (rt.result_msg || '경로 없음') : '경로 없음');
-  const v = {sec: rt.summary.duration, m: rt.summary.distance, toll: (rt.summary.fare && rt.summary.fare.toll) || 0, at: Date.now()};
-  S.cache[ck(b, s)] = v; save();
-  return Object.assign({}, v, {sections: rt.sections});
+  if(!rt || rt.result_code !== 0){ const err = new Error(rt ? (rt.result_msg || '경로 없음') : '경로 없음'); err.noRoute = true; throw err; }
+  return rt;
+}
+const ckey = () => `${S.commute.out}-${S.commute.back}`;
+const validC = c => !!(c && c.v === 2 && c.key === ckey());
+const getC = (b, s) => { const c = b && S.cache[ck(b, s)]; return validC(c) ? c : null; };
+function nextWeekdays(hhmm){
+  const d = new Date(); let add = (8 - d.getDay()) % 7; if(add === 0) add = 7;
+  d.setDate(d.getDate() + add); const [hh, mm] = hhmm.split(':');
+  const p2 = n => String(n).padStart(2, '0'), out = [];
+  for(let i = 0; i < 5; i++){ const x = new Date(d); x.setDate(d.getDate() + i); out.push(`${x.getFullYear()}${p2(x.getMonth() + 1)}${p2(x.getDate())}${hh}${mm}`); }
+  return out;
+}
+async function routeAt(o, d, dep){
+  const qs = `origin=${o.lng},${o.lat}&destination=${d.lng},${d.lat}&priority=RECOMMEND&summary=true`;
+  if(S.futureOK !== false){
+    try { const rt = await callNavi('/v1/future/directions', qs + `&departure_time=${dep}`); return {rt, live: false}; }
+    catch(e){
+      if(e.noRoute || e.status === 429 || !e.status || e.status >= 500) throw e;
+      const rt = await callNavi('/v1/directions', qs);   // future API not allowed for this key → live
+      S.futureOK = false; save(); return {rt, live: true};
+    }
+  }
+  return {rt: await callNavi('/v1/directions', qs), live: true};
+}
+async function pool(tasks, n){ const res = new Array(tasks.length); let i = 0;
+  await Promise.all(Array.from({length: Math.min(n, tasks.length)}, async () => { while(i < tasks.length){ const k = i++; res[k] = await tasks[k](); } }));
+  return res; }
+async function computePair(b, s){
+  if(!KEYS.rest) throw new Error('REST API 키가 필요해요 (⚙️ 설정)');
+  const outs = nextWeekdays(S.commute.out), backs = nextWeekdays(S.commute.back);
+  const first = await routeAt(b, s, outs[0]);
+  let goR = [first.rt], backR;
+  if(first.live){ backR = [(await routeAt(s, b, backs[0])).rt]; }
+  else {
+    const res = await pool([...outs.slice(1).map(t => () => routeAt(b, s, t)), ...backs.map(t => () => routeAt(s, b, t))], 4);
+    goR = goR.concat(res.slice(0, 4).map(x => x.rt)); backR = res.slice(4).map(x => x.rt);
+  }
+  const avg = (arr, f) => arr.reduce((a, r) => a + f(r), 0) / arr.length;
+  const dur = r => r.summary.duration, dist = r => r.summary.distance, toll = r => (r.summary.fare && r.summary.fare.toll) || 0;
+  const v = {v: 2, key: ckey(), live: !!first.live || S.futureOK === false,
+    sec: Math.round(avg(goR, dur)), m: Math.round(avg(goR, dist)), toll: Math.round(avg(goR, toll)),
+    secB: Math.round(avg(backR, dur)), mB: Math.round(avg(backR, dist)), tollB: Math.round(avg(backR, toll)), at: Date.now()};
+  S.cache[ck(b, s)] = v; save(); return v;
 }
 function getTime(b, s, force){
   const k = ck(b, s);
-  if(!force && S.cache[k] && S.cache[k].toll !== undefined) return Promise.resolve(S.cache[k]);
+  if(!force && validC(S.cache[k])) return Promise.resolve(S.cache[k]);
   if(inflight.has(k)) return inflight.get(k);
-  const p = fetchRoute(b, s, false).finally(() => inflight.delete(k));
+  const p = computePair(b, s).finally(() => inflight.delete(k));
   inflight.set(k, p); return p;
 }
+function commuteLabel(){ return S.futureOK === false ? '실시간 교통 기준 (이 키로는 출발시각 지정이 안 돼요)' : `평일(월~금) 출근 ${S.commute.out}·퇴근 ${S.commute.back} 출발 평균`; }
 function timeCell(b, s){
-  const c = S.cache[ck(b, s)];
-  if(c) return `<b>${fmtDur(c.sec)}</b> · ${fmtKm(c.m)}`;
+  const c = getC(b, s);
+  if(c) return `출근 <b>${fmtDur(c.sec)}</b> · 퇴근 <b>${fmtDur(c.secB)}</b> · ${fmtKm(c.m)}`;
   return `<span title="직선거리">직선 ${fmtKm(hav(b, s))}</span>`;
 }
 
@@ -628,6 +719,8 @@ document.querySelectorAll('#maptype [data-mode]').forEach(b => b.onclick = () =>
   if((S.mapMode === 'simple' || S.mapMode === 'blank') && !S.userSetBounds) S.showBounds = true;
   save(); applyMapMode();
 });
+$('btnLayers').onclick = e => { e.stopPropagation(); $('maptype').classList.toggle('open'); };
+document.addEventListener('click', e => { if(!e.target.closest('#maptype')) $('maptype').classList.remove('open'); });
 $('chkDim').onchange = e => { S.dimOthers = e.target.checked; save(); refreshPins(); };
 $('chkBounds').onchange = e => { S.showBounds = e.target.checked; S.userSetBounds = true; save(); applyMapMode(); };
 
@@ -716,7 +809,7 @@ function renderDetail(){
     </div>`;
   d.style.display = 'block';
   if(KEYS.rest) S.bases.forEach(b => {
-    if(S.cache[ck(b, s)]) return;
+    if(getC(b, s)) return;
     const cell = $('dt-' + b.id); if(cell) cell.innerHTML += ' <span class="hint">계산 중…</span>';
     getTime(b, s).then(() => { const c = $('dt-' + b.id); if(c && S.sel === s.id) c.innerHTML = timeCell(b, s); renderFavs(); })
       .catch(e => { const c = $('dt-' + b.id); if(c && S.sel === s.id) c.innerHTML = `<span class="err">${esc(e.message)}</span>`; });
@@ -754,19 +847,19 @@ function renderFavs(){
   $('favSort').value = S.sort;
   if(!S.favs.length){ box.innerHTML = `<div class="empty">아직 희망학교가 없어요.<br>지도에서 학교를 누르거나 '학교 찾기' 탭에서 ☆를 눌러 추가하세요.</div>`; $('favStatus').textContent=''; return; }
   let list = S.favs.map((f, i) => ({f, i, s: BY_ID[f.id]})).filter(x => x.s);
-  const tsec = x => ab && S.cache[ck(ab, x.s)] ? S.cache[ck(ab, x.s)].sec : Infinity;
+  const tsec = x => getC(ab, x.s) ? getC(ab, x.s).sec : Infinity;
   if(S.sort === 'time') list.sort((a, b) => tsec(a) - tsec(b));
   if(S.sort === 'sg') list.sort((a, b) => a.s.sg.localeCompare(b.s.sg, 'ko') || a.i - b.i);
   const stuN = x => x.s.info && x.s.info.stu != null ? x.s.info.stu : -1;
   if(S.sort === 'stu') list.sort((a, b) => stuN(b) - stuN(a));
   if(S.sort === 'stuAsc') list.sort((a, b) => stuN(a) - stuN(b));
-  const missing = ab ? list.filter(x => S.bases.some(b => !S.cache[ck(b, x.s)])).length : 0;
-  $('favStatus').textContent = !S.bases.length ? '근거지를 등록하면 소요시간을 계산할 수 있어요.' : !KEYS.rest ? 'REST API 키를 넣으면 실제 자동차 소요시간이 계산돼요. 지금은 직선거리만 보여요.' : missing ? `소요시간이 없는 학교 ${missing}곳 · '소요시간 계산'을 누르세요` : '자동차 기준 · 계산한 시점의 교통상황이 반영돼요';
+  const missing = ab ? list.filter(x => S.bases.some(b => !getC(b, x.s))).length : 0;
+  $('favStatus').textContent = !S.bases.length ? '근거지를 등록하면 소요시간을 계산할 수 있어요.' : !KEYS.rest ? 'REST API 키를 넣으면 실제 자동차 소요시간이 계산돼요. 지금은 직선거리만 보여요.' : missing ? `소요시간이 없는 학교 ${missing}곳 · '소요시간 계산'을 누르세요` : `자동차 · ${commuteLabel()}`;
   box.innerHTML = list.map(({f, i, s}) => {
-    const c = ab && S.cache[ck(ab, s)];
+    const c = getC(ab, s);
     const others = S.bases.map(b => `<span>🏠 ${esc(b.name)} ${timeCell(b, s)}</span>`).join('');
     return `<div class="card${S.sel === s.id ? ' sel' : ''}" data-id="${s.id}">
-      <div class="r1"><span class="rank">${i + 1}</span><span class="nm" data-a="go">${esc(s.name)}</span><span class="chip" style="${CHIPCSS[s.sg]}">${esc(s.sg)}</span>${c ? `<span class="tmain">${fmtDur(c.sec)}</span>` : ''}</div>
+      <div class="r1"><span class="rank">${i + 1}</span><span class="nm" data-a="go">${esc(s.name)}</span><span class="chip" style="${CHIPCSS[s.sg]}">${esc(s.sg)}</span>${c ? `<span class="tmain" title="출근 시간">${fmtDur(c.sec)}</span>` : ''}</div>
       ${infoLine(s) || gradeOf(s.sg) ? `<div class="times">${gradeChip(s.sg)}${esc(infoLine(s))}</div>` : ''}
       ${others ? `<div class="times">${others}</div>` : ''}
       <textarea class="memo" rows="1" placeholder="메모 (예: 관사 있음, 학급 수, 통근 버스)" data-a="memo">${esc(f.memo)}</textarea>
@@ -806,7 +899,7 @@ async function calcAll(force){
   if(!S.bases.length) return alert('먼저 근거지 탭에서 근거지를 등록해 주세요.');
   if(!KEYS.rest) return alert('⚙️ 설정에서 REST API 키를 넣어 주세요.');
   const jobs = [];
-  S.favs.forEach(f => { const s = BY_ID[f.id]; if(s) S.bases.forEach(b => { if(force || !S.cache[ck(b, s)]) jobs.push([b, s]); }); });
+  S.favs.forEach(f => { const s = BY_ID[f.id]; if(s) S.bases.forEach(b => { if(force || !getC(b, s)) jobs.push([b, s]); }); });
   if(!jobs.length){ $('favStatus').textContent = '모두 계산되어 있어요.'; return; }
   calcRunning = true; $('btnCalcAll').disabled = $('btnRecalc').disabled = true;
   let done = 0, fail = 0, lastErr = '';
@@ -820,7 +913,7 @@ async function calcAll(force){
   $('favStatus').innerHTML = `완료 ${done}건` + (fail ? ` · <span class="err">실패 ${fail}건 (${esc(lastErr)})</span>` : '');
 }
 $('btnCalcAll').onclick = () => calcAll(false);
-$('btnRecalc').onclick = () => { if(confirm('희망학교의 소요시간을 지금 교통상황으로 다시 계산할까요?')) calcAll(true); };
+$('btnRecalc').onclick = () => { if(confirm('희망학교의 소요시간을 다시 계산할까요?')) calcAll(true); };
 
 /* ---------- search ---------- */
 function renderSearch(){
@@ -934,6 +1027,17 @@ function fillKeyInputs(){
 function openSettings(){ switchView('set'); }
 $('btnSettings').onclick = openSettings;
 
+function fillCommute(){
+  $('tOut').value = S.commute.out; $('tBack').value = S.commute.back;
+  $('btnFutureRetry').style.display = S.futureOK === false ? '' : 'none';
+  $('tNote').textContent = S.futureOK === false ? '⚠️ 지금 키로는 출발 시각 지정 길찾기가 거절되어 실시간 교통 기준으로 계산하고 있어요.' : '시각을 바꾸면 기존 계산은 지워지고, 다음에 계산할 때 새 시각으로 다시 구해요. 학교 하나·근거지 하나당 길찾기 10번(출근 5 + 퇴근 5)을 써요.';
+}
+$('btnFutureRetry').onclick = () => { delete S.futureOK; Object.keys(S.cache).forEach(k => { if(S.cache[k].live) delete S.cache[k]; }); save(); fillCommute(); renderFavs(); alert('다음에 계산할 때 출발시각 지정 길찾기를 다시 시도해요.'); };
+['tOut', 'tBack'].forEach(id => $(id).addEventListener('change', e => {
+  if(!/^\d\d:\d\d$/.test(e.target.value)) return;
+  S.commute[id === 'tOut' ? 'out' : 'back'] = e.target.value; save(); renderFavs(); if(S.sel) renderDetail();
+}));
+
 /* ---------- 급지 editor ---------- */
 function renderGradeEditor(){
   $('lvList').innerHTML = S.grade.levels.map(l => `<div class="lvrow" data-id="${l.id}">
@@ -989,7 +1093,7 @@ function b64urlDecode(str){ str = str.replace(/-/g, '+').replace(/_/g, '/'); whi
   const bin = atob(str), out = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
 async function pipe(bytes, stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
 async function makeSyncLink(withKeys){
-  const payload = {v: 1, d: {favs: S.favs, bases: S.bases, active: S.active, cache: S.cache, sort: S.sort, grade: S.grade, cost: S.cost, w: S.w}};
+  const payload = {v: 1, d: {favs: S.favs, bases: S.bases, active: S.active, cache: S.cache, sort: S.sort, grade: S.grade, cost: S.cost, w: S.w, commute: S.commute}};
   if(withKeys) payload.k = KEYS;
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
   return location.origin + location.pathname + '#sync=j' + b64urlEncode(bytes);
@@ -1015,6 +1119,7 @@ async function importSync(src){
     if(!S.grade) S.grade = JSON.parse(JSON.stringify(DEFAULT_GRADE));
     S.cost = Object.assign({fuel:'gas', eff:12, price:1650, days:20, yearDays:190, years:4}, S.cost || {});
     S.w = Object.assign({time:3, cost:3, size:0, sizeDir:'big', pts:0}, S.w || {});
+    S.commute = Object.assign({out:'07:30', back:'16:30'}, S.commute || {});
     save();
     if(p.k && p.k.js){ KEYS = {js: p.k.js || '', rest: p.k.rest || ''}; try { localStorage.setItem(LSK, JSON.stringify(KEYS)); } catch(e){} }
     alert('옮기기 완료! 이제 이 기기에서도 그대로 쓸 수 있어요.');
@@ -1075,7 +1180,7 @@ function switchView(v){
   $('setv').style.display = v === 'set' ? 'block' : 'none';
   $('helpv').style.display = v === 'help' ? 'block' : 'none';
   if(v === 'help'){ $('helpOrigin').textContent = webOrigin() || NO_ORIGIN; $('btnCopyOrigin').style.display = webOrigin() ? '' : 'none'; }
-  if(v === 'set'){ fillKeyInputs(); renderGradeEditor(); }
+  if(v === 'set'){ fillKeyInputs(); renderGradeEditor(); fillCommute(); }
   if(v === 'map' && map){ const c = map.getCenter(); map.relayout(); map.setCenter(c); }
   if(v === 'cmp') renderCompare();
 }
@@ -1085,13 +1190,12 @@ document.querySelectorAll('#views button').forEach(b => b.onclick = () => switch
 const fmtWon = n => n >= 100000 ? `${(n / 10000).toFixed(1)}만원` : `${Math.max(0, Math.round(n / 10) * 10).toLocaleString()}원`;
 const fmtHM = min => { min = Math.round(min); return min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간 ${min % 60 ? (min % 60) + '분' : ''}`.trim(); };
 function metrics(s, b){
-  const c = b && S.cache[ck(b, s)]; if(!c) return null;
-  const C = S.cost, fuel = C.eff > 0 ? c.m / 1000 / C.eff * C.price : 0;
-  const toll = c.toll === undefined ? null : c.toll;
-  const day = 2 * (fuel + (toll || 0));
-  return {sec: c.sec, m: c.m, toll, fuel, day, dayFuel: 2 * fuel, dayToll: 2 * (toll || 0),
-          month: day * C.days, monthFuel: 2 * fuel * C.days, monthToll: 2 * (toll || 0) * C.days,
-          year: day * C.yearDays, monthMin: 2 * c.sec * C.days / 60};
+  const c = getC(b, s); if(!c) return null;
+  const C = S.cost, fuel = C.eff > 0 ? (c.m + c.mB) / 1000 / C.eff * C.price : 0;
+  const toll = c.toll + c.tollB, day = fuel + toll;
+  return {sec: c.sec, secB: c.secB, rt: c.sec + c.secB, m: c.m, toll, fuel, day, dayFuel: fuel, dayToll: toll,
+          month: day * C.days, monthFuel: fuel * C.days, monthToll: toll * C.days,
+          year: day * C.yearDays, monthMin: (c.sec + c.secB) * C.days / 60};
 }
 function renderCompareBase(){
   const ab = activeBase();
@@ -1110,8 +1214,8 @@ function renderCompare(){
   const ab = activeBase(), box = $('cTable');
   const rows = S.favs.map((f, i) => ({f, rank: i + 1, s: BY_ID[f.id]})).filter(x => x.s);
   $('cCount').textContent = rows.length ? `${rows.length}곳` : '';
-  const needCalc = ab ? rows.filter(x => { const c = S.cache[ck(ab, x.s)]; return !c || c.toll === undefined; }).length : 0;
-  if(!$('cStatus').dataset.busy) $('cStatus').textContent = !ab ? '지도 탭의 근거지에서 출발지를 먼저 등록하세요.' : !KEYS.rest ? '⚙️ 설정에서 REST API 키를 넣어야 계산돼요.' : needCalc ? `계산이 필요한 학교 ${needCalc}곳` : '모두 계산됨 · 계산한 시점의 교통상황 기준';
+  const needCalc = ab ? rows.filter(x => !getC(ab, x.s)).length : 0;
+  if(!$('cStatus').dataset.busy) $('cStatus').textContent = !ab ? '지도 탭의 근거지에서 출발지를 먼저 등록하세요.' : !KEYS.rest ? '⚙️ 설정에서 REST API 키를 넣어야 계산돼요.' : needCalc ? `계산이 필요한 학교 ${needCalc}곳` : `모두 계산됨 · ${commuteLabel()}`;
   if(!rows.length){ box.innerHTML = `<tr><td class="cempty">아직 희망학교가 없어요. 지도 탭에서 학교를 눌러 '희망학교 추가'를 해 주세요.</td></tr>`; $('chCost').innerHTML = $('chTime').innerHTML = ''; return; }
   rows.forEach(x => { x.m = metrics(x.s, ab); x.stu = x.s.info && x.s.info.stu != null ? x.s.info.stu : null; });
   // score
@@ -1119,21 +1223,22 @@ function renderCompare(){
   rows.forEach(x => x.pts = ptsOf(x.s.sg));
   const ok = rows.filter(x => x.m);
   const rng = f => { const v = ok.map(f).filter(v => v != null); return [Math.min(...v), Math.max(...v)]; };
-  const [t0, t1] = rng(x => x.m.sec), [c0, c1] = rng(x => x.m.day), [z0, z1] = rng(x => x.stu), [p0, p1] = rng(x => x.pts);
+  const [t0, t1] = rng(x => x.m.rt), [c0, c1] = rng(x => x.m.day), [z0, z1] = rng(x => x.stu), [p0, p1] = rng(x => x.pts);
   const low = (v, a, b) => b > a ? (b - v) / (b - a) : 1, high = (v, a, b) => b > a ? (v - a) / (b - a) : 1;
   rows.forEach(x => {
     if(!x.m || !wsum){ x.score = null; return; }
     const sz = x.stu == null ? .5 : W.sizeDir === 'big' ? high(x.stu, z0, z1) : low(x.stu, z0, z1);
-    x.score = Math.round(100 * (W.time * low(x.m.sec, t0, t1) + W.cost * low(x.m.day, c0, c1) + W.size * sz + (W.pts || 0) * high(x.pts, p0, p1)) / wsum);
+    x.score = Math.round(100 * (W.time * low(x.m.rt, t0, t1) + W.cost * low(x.m.day, c0, c1) + W.size * sz + (W.pts || 0) * high(x.pts, p0, p1)) / wsum);
   });
   // columns
   const cols = [
     {k:'rank', h:'희망', l:true, v:x => x.rank, cell:x => `<span class="rk">${x.rank}</span>`},
     {k:'name', h:'학교', l:true, v:x => x.s.name, cell:x => `<span class="nm" data-go="${x.s.id}">${esc(x.s.name)}</span> <span class="chip" style="${CHIPCSS[x.s.sg]}">${esc(x.s.sg)}</span>${x.f.memo ? `<span class="sub">${esc(x.f.memo)}</span>` : ''}`, cls:'sch'},
     {k:'score', h:'종합 점수', v:x => x.score, best:'max', cell:x => x.score == null ? '—' : `${x.score}<span class="scorebar"><i style="width:${x.score}%"></i></span>`},
-    {k:'sec', h:'편도 시간', v:x => x.m && x.m.sec, best:'min', cell:x => fmtDur(x.m.sec)},
+    {k:'sec', h:`출근 ${S.commute.out}`, v:x => x.m && x.m.sec, best:'min', cell:x => fmtDur(x.m.sec)},
+    {k:'secB', h:`퇴근 ${S.commute.back}`, v:x => x.m && x.m.secB, best:'min', cell:x => fmtDur(x.m.secB)},
     {k:'m', h:'편도 거리', v:x => x.m && x.m.m, best:'min', cell:x => fmtKm(x.m.m)},
-    {k:'toll', h:'편도 톨비', v:x => x.m && x.m.toll, best:'min', cell:x => x.m.toll == null ? '<span class="sub">재계산 필요</span>' : x.m.toll ? `${x.m.toll.toLocaleString()}원` : '없음'},
+    {k:'toll', h:'왕복 톨비', v:x => x.m && x.m.toll, best:'min', cell:x => x.m.toll ? `${x.m.toll.toLocaleString()}원` : '없음'},
     {k:'day', h:'하루 왕복비', v:x => x.m && x.m.day, best:'min', cell:x => fmtWon(x.m.day)},
     {k:'month', h:'월 통근비', v:x => x.m && x.m.month, best:'min', cell:(x, b) => `${fmtWon(x.m.month)}${b != null && x.m.month - b >= 1000 ? `<span class="sub">+${fmtWon(x.m.month - b)}</span>` : ''}`},
     {k:'year', h:'연 통근비', v:x => x.m && x.m.year, best:'min', cell:x => fmtWon(x.m.year)},
@@ -1163,7 +1268,7 @@ function renderCompare(){
 유류비 ${fmtWon(x.m.monthFuel)} + 톨비 ${fmtWon(x.m.monthToll)}"><div class="stack" style="width:${Math.max(2, 70 * x.m.month / maxC)}%">
       <div class="seg" style="flex:${x.m.monthFuel || 0.0001};background:var(--s1)"></div>${x.m.monthToll ? `<div class="seg" style="flex:${x.m.monthToll};background:var(--s2)"></div>` : ''}</div><span class="val">${fmtWon(x.m.month)}</span></div>`).join('')}</div>`;
   $('chTime').innerHTML = `<div class="bars">${cr.map(x => `${lbl(x)}<div class="track" title="${esc(x.s.name)}
-하루 왕복 ${fmtHM(2 * x.m.sec / 60)} × ${S.cost.days}일"><div class="stack" style="width:${Math.max(2, 70 * x.m.monthMin / maxT)}%"><div class="seg" style="flex:1;background:var(--s1)"></div></div><span class="val">${fmtHM(x.m.monthMin)}</span></div>`).join('')}</div>`;
+출근 ${fmtDur(x.m.sec)} + 퇴근 ${fmtDur(x.m.secB)} × ${S.cost.days}일"><div class="stack" style="width:${Math.max(2, 70 * x.m.monthMin / maxT)}%"><div class="seg" style="flex:1;background:var(--s1)"></div></div><span class="val">${fmtHM(x.m.monthMin)}</span></div>`).join('')}</div>`;
 }
 $('cTable').addEventListener('click', e => {
   const go = e.target.closest('[data-go]'); if(go){ switchView('map'); selectSchool(go.dataset.go); return; }
@@ -1181,8 +1286,8 @@ $('cCalc').onclick = async () => {
   const ab = activeBase();
   if(!ab) return alert('먼저 지도 탭 → 근거지에서 출발지를 등록해 주세요.');
   if(!KEYS.rest) return alert('⚙️ 설정에서 REST API 키를 넣어 주세요.');
-  const todo = S.favs.map(f => BY_ID[f.id]).filter(s => s && !(S.cache[ck(ab, s)] && S.cache[ck(ab, s)].toll !== undefined));
-  const force = !todo.length && confirm('모두 계산되어 있어요. 지금 교통상황으로 다시 계산할까요?');
+  const todo = S.favs.map(f => BY_ID[f.id]).filter(s => s && !getC(ab, s));
+  const force = !todo.length && confirm('모두 계산되어 있어요. 다시 계산할까요?');
   const list = todo.length ? todo : force ? S.favs.map(f => BY_ID[f.id]).filter(Boolean) : [];
   if(!list.length) return;
   const st = $('cStatus'); st.dataset.busy = 1; $('cCalc').disabled = true; let fail = 0, err = '';
@@ -1209,7 +1314,7 @@ async function drawMapPanel(PW, PH){
   const g = cv.getContext('2d'); g.scale(k, k);
   g.fillStyle = '#f5f4ef'; g.fillRect(0, 0, PW, PH);
   // card
-  const CX = 14, CY = 74, CW = PW - 28, CH = PH - CY - 14;
+  const CX = 14, CY = 0, CW = PW - 28, CH = PH - CY - 14;
   rrect(g, CX, CY, CW, CH, 12); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#e3e1da'; g.lineWidth = 1; g.stroke();
   g.fillStyle = '#1c2320'; g.font = `700 15px ${CFONT}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   g.fillText('희망학교 지도', CX + 16, CY + 30);
@@ -1272,6 +1377,45 @@ async function drawMapPanel(PW, PH){
   return cv;
 }
 
+function drawBanner(W){
+  const k = 2, H = 176, cv = document.createElement('canvas'); cv.width = W * k; cv.height = H * k;
+  const g = cv.getContext('2d'); g.scale(k, k);
+  g.fillStyle = '#f5f4ef'; g.fillRect(0, 0, W, H);
+  const X = 14, Y = 14, CW = W - 28, CH = H - 28;
+  g.save(); rrect(g, X, Y, CW, CH, 14); g.clip(); g.fillStyle = '#fff'; g.fillRect(X, Y, CW, CH); g.fillStyle = '#1f6f5c'; g.fillRect(X, Y, CW, 6); g.restore();
+  rrect(g, X, Y, CW, CH, 14); g.strokeStyle = '#e3e1da'; g.lineWidth = 1; g.stroke();
+  const ab = activeBase(), C = S.cost, F = FUEL_DEFAULT[C.fuel], now = new Date();
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = '#1c2320'; g.font = `800 28px ${CFONT}`;
+  g.fillText('경북 관외전보 통근 비교', X + 24, Y + 46);
+  const tw = g.measureText('경북 관외전보 통근 비교').width;
+  g.font = `700 18px ${CFONT}`; const un = '👤 ' + curProf().name, uw = g.measureText(un).width + 24;
+  rrect(g, X + 24 + tw + 14, Y + 22, uw, 32, 16); g.fillStyle = '#e6f1ed'; g.fill(); g.fillStyle = '#1f6f5c'; g.fillText(un, X + 24 + tw + 26, Y + 44);
+  g.textAlign = 'right'; g.font = `500 15px ${CFONT}`; g.fillStyle = '#6a716d';
+  g.fillText(`${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()} 기준 · ${S.futureOK === false ? '실시간 교통 기준' : `출근 ${S.commute.out} 근거지 출발 · 퇴근 ${S.commute.back} 학교 출발 · 월~금 평균`}`, X + CW - 24, Y + 44);
+  const W8 = S.w;
+  const chips = [
+    ['기준 근거지', '🏠 ' + (ab ? ab.name : '-'), '', 1.2],
+    ['연료', $('cFuel').selectedOptions[0].text, '', .8],
+    [F.el, String(C.eff), F.eu, 1],
+    [F.pl, C.price.toLocaleString(), F.pu, 1.1],
+    ['출근일', `월 ${C.days}일 · 연 ${C.yearDays}일`, '', 1.3],
+    ['예상 근무', `${C.years}년`, '', .8],
+    ['종합 점수 기준 (0~5)', `시간 ${W8.time} · 비용 ${W8.cost} · 규모 ${W8.size} · 전보점수 ${W8.pts || 0}`, '', 1.9]];
+  const gap = 12, x0 = X + 24, wAll = CW - 48 - gap * (chips.length - 1), tot = chips.reduce((a, c) => a + c[3], 0);
+  let cx = x0; const cy = Y + 68, ch = 70;
+  chips.forEach(([lab, val, unit, wt], i) => {
+    const w = wAll * wt / tot;
+    rrect(g, cx, cy, w, ch, 10); g.fillStyle = '#f7f6f2'; g.fill();
+    g.textAlign = 'left'; g.fillStyle = '#6a716d'; g.font = `500 13px ${CFONT}`; g.fillText(lab, cx + 14, cy + 24);
+    let size = i === chips.length - 1 ? 19 : 23; g.font = `800 ${size}px ${CFONT}`;
+    while(g.measureText(val).width + (unit ? 60 : 0) > w - 24 && size > 13){ size--; g.font = `800 ${size}px ${CFONT}`; }
+    g.fillStyle = '#1c2320'; g.fillText(val, cx + 14, cy + 54);
+    if(unit){ const vw = g.measureText(val).width; g.font = `600 15px ${CFONT}`; g.fillStyle = '#4a4f4c'; g.fillText(unit, cx + 14 + vw + 4, cy + 54); }
+    cx += w + gap;
+  });
+  return {cv, H};
+}
+
 /* ---------- compare → JPG ---------- */
 const H2C_URL = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
 function loadScript(src){ return new Promise((ok, no) => { if(window.html2canvas) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
@@ -1283,17 +1427,17 @@ $('btnShot').onclick = async () => {
     try { await loadScript(H2C_URL); } catch(e){ await loadScript('https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'); }
     const ab = activeBase(), C = S.cost, F = FUEL_DEFAULT[C.fuel];
     const now = new Date(), ds = `${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}`;
-    $('capHead').innerHTML = `<b>경북 관외전보 통근 비교 · ${esc(curProf().name)}</b><span>${ds} · 기준 근거지: ${esc(ab ? ab.name : '-')} · ${esc($('cFuel').selectedOptions[0].text)} ${F.el} ${C.eff}${F.eu}, ${C.price.toLocaleString()}${F.pu} · 월 ${C.days}일 / 연 ${C.yearDays}일 출근 · 예상 근무 ${C.years}년</span>`;
     const canvas = await html2canvas(document.querySelector('#cmp .cwrap'), {
       scale: 2, backgroundColor: '#f5f4ef', windowWidth: 1280, useCORS: true, logging: false,
       onclone: doc => { doc.getElementById('cmp').classList.add('capturing'); doc.getElementById('cmp').style.overflow = 'visible'; }
     });
     const cmpW = canvas.width / 2, cmpH = canvas.height / 2, PW = Math.round(cmpW * .72);
-    const PH = Math.max(cmpH, Math.min(PW + 160, 1200));
-    const mapCv = await drawMapPanel(PW, Math.max(PH, 700));
-    const out = document.createElement('canvas'); out.width = (PW + cmpW) * 2; out.height = Math.max(PH, 700, cmpH) * 2;
+    const PH = Math.max(cmpH, 700);
+    const mapCv = await drawMapPanel(PW, PH);
+    const ban = drawBanner(PW + cmpW);
+    const out = document.createElement('canvas'); out.width = (PW + cmpW) * 2; out.height = (ban.H + PH) * 2;
     const og = out.getContext('2d'); og.fillStyle = '#f5f4ef'; og.fillRect(0, 0, out.width, out.height);
-    og.drawImage(mapCv, 0, 0); og.drawImage(canvas, PW * 2, 0);
+    og.drawImage(ban.cv, 0, 0); og.drawImage(mapCv, 0, ban.H * 2); og.drawImage(canvas, PW * 2, ban.H * 2);
     const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', 0.92));
     const name = `관외전보_비교_${curProf().name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${now.toISOString().slice(0, 10)}.jpg`;
     const file = new File([blob], name, {type: 'image/jpeg'});
