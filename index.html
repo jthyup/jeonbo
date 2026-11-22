@@ -169,6 +169,15 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
   <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
     <button id="btnClose">닫기</button><button class="primary" id="btnSaveKeys">저장하고 다시 불러오기</button>
   </div>
+  <div class="sec" style="margin-top:22px">📱 다른 기기로 옮기기</div>
+  <div class="hint">키와 희망학교·메모·근거지·계산된 소요시간을 담은 링크를 만들어요. 카카오톡 '나와의 채팅'으로 보내고 폰에서 누르면 한 번에 옮겨집니다.</div>
+  <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--ink)"><input type="checkbox" id="syncKeys" checked> 카카오 키도 함께 담기</label>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="primary" id="btnSync">🔗 옮기기 링크 만들기</button></div>
+  <div id="syncOut" style="display:none;margin-top:8px">
+    <textarea id="syncLink" rows="3" readonly style="font-size:11px;font-family:monospace"></textarea>
+    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button id="btnCopyLink">📋 복사</button><button id="btnShareLink" style="display:none">공유하기</button></div>
+    <div class="warnbox" id="syncWarn">이 링크에는 카카오 키가 들어 있어요. 나와의 채팅에만 보내고 다른 사람에게는 보내지 마세요.</div>
+  </div>
   <div class="sec" style="margin-top:22px">백업</div>
   <div class="hint">희망학교·메모·근거지·계산된 소요시간을 파일로 내보내거나 다른 브라우저에서 불러올 수 있어요. 키는 포함되지 않습니다.</div>
   <div style="display:flex;gap:8px;margin-top:8px"><button id="btnExport">⬇ 내보내기</button><button id="btnImport">⬆ 불러오기</button><input type="file" id="fileImport" accept=".json,application/json" hidden></div>
@@ -252,7 +261,7 @@ function loadSDK(){
   document.head.appendChild(sc);
   setTimeout(() => { if(!map) mapFail(); }, 12000);
 }
-function mapMsg(h){ const m = $('mapmsg'); m.innerHTML = h; m.style.display = 'flex'; }
+function mapMsg(h){ const m = $('mapmsg'); m.innerHTML = `<div>${h}</div>`; m.style.display = 'flex'; }
 function mapFail(){ if(map) return; mapMsg(`지도를 불러오지 못했어요.<br>① JavaScript 키가 맞는지<br>② 카카오맵 사용 설정이 ON인지<br>③ JavaScript SDK 도메인에 <code>${esc(location.origin)}</code> 이 등록됐는지 확인해 주세요.`); }
 
 function initMap(){
@@ -571,10 +580,57 @@ $('fileImport').onchange = async e => {
   e.target.value = '';
 };
 
+/* ---------- sync link (data travels in the #hash, never sent to the server) ---------- */
+function b64urlEncode(bytes){ let s = ''; for(let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function b64urlDecode(str){ str = str.replace(/-/g, '+').replace(/_/g, '/'); while(str.length % 4) str += '=';
+  const bin = atob(str), out = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+async function pipe(bytes, stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
+async function makeSyncLink(withKeys){
+  const payload = {v: 1, d: {favs: S.favs, bases: S.bases, active: S.active, cache: S.cache, sort: S.sort}};
+  if(withKeys) payload.k = KEYS;
+  let bytes = new TextEncoder().encode(JSON.stringify(payload)), tag = 'j';
+  if(window.CompressionStream){ try { bytes = await pipe(bytes, new CompressionStream('deflate-raw')); tag = 'z'; } catch(e){} }
+  return location.origin + location.pathname + '#sync=' + tag + b64urlEncode(bytes);
+}
+async function readSyncHash(){
+  const m = location.hash.match(/^#sync=([jz])(.+)$/); if(!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    let bytes = b64urlDecode(m[2]);
+    if(m[1] === 'z') bytes = await pipe(bytes, new DecompressionStream('deflate-raw'));
+    const p = JSON.parse(new TextDecoder().decode(bytes)), d = p.d || {};
+    if(!Array.isArray(d.favs) || !Array.isArray(d.bases)) throw 0;
+    const had = S.favs.length || S.bases.length;
+    const msg = `다른 기기에서 보낸 설정을 불러올까요?\n\n· 희망학교 ${d.favs.length}곳\n· 근거지 ${d.bases.length}곳` + (p.k ? '\n· 카카오 키' : '') + (had ? '\n\n이 기기에 있던 희망학교·근거지는 덮어써집니다.' : '');
+    if(!confirm(msg)) return;
+    S = Object.assign({favs: [], bases: [], active: null, cache: {}, sort: 'rank'}, d); save();
+    if(p.k && p.k.js){ KEYS = {js: p.k.js || '', rest: p.k.rest || ''}; try { localStorage.setItem(LSK, JSON.stringify(KEYS)); } catch(e){} }
+    alert('옮기기 완료! 이제 이 기기에서도 그대로 쓸 수 있어요.');
+  } catch(e){ alert('링크를 읽지 못했어요. 링크가 중간에 잘리지 않았는지 확인해 주세요.'); }
+}
+$('btnSync').onclick = async () => {
+  const withKeys = $('syncKeys').checked;
+  $('syncLink').value = await makeSyncLink(withKeys);
+  $('syncOut').style.display = 'block'; $('syncWarn').style.display = withKeys ? 'block' : 'none';
+  $('btnShareLink').style.display = navigator.share ? '' : 'none';
+  $('syncLink').select();
+};
+$('btnCopyLink').onclick = async () => {
+  const t = $('syncLink'); let ok = false;
+  try { await navigator.clipboard.writeText(t.value); ok = true; } catch(e){ t.select(); try { ok = document.execCommand('copy'); } catch(e2){} }
+  $('btnCopyLink').textContent = ok ? '✅ 복사됨 · 카톡에 붙여넣으세요' : '길게 눌러 직접 복사해 주세요';
+  setTimeout(() => $('btnCopyLink').textContent = '📋 복사', 3000);
+};
+$('btnShareLink').onclick = () => { navigator.share({title: '경북 관외전보 지도 설정', url: $('syncLink').value}).catch(() => {}); };
+
 /* ---------- boot ---------- */
-$('meta').textContent = `경북 초등학교 ${SCHOOLS.length}곳 · 학교위치 표준데이터 ${DATA_DATE} 기준`;
-renderTabs(); renderBases(); renderFavs(); renderSearch();
-loadSDK();
+(async () => {
+  await readSyncHash();
+  $('meta').textContent = `경북 초등학교 ${SCHOOLS.length}곳 · 학교위치 표준데이터 ${DATA_DATE} 기준`;
+  renderTabs(); renderBases(); renderFavs(); renderSearch();
+  loadSDK();
+})();
 </script>
 </body>
 </html>
