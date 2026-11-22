@@ -3,12 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>경북 관외전보 학교 지도</title>
+<title>경북 관외전보 도우미</title>
 <style>
 :root{--bg:#f5f4ef;--panel:#fff;--ink:#1c2320;--sub:#6a716d;--line:#e3e1da;--accent:#1f6f5c;--accent2:#e6f1ed;--star:#e2a100;--warn:#b3412f}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
-#app{display:flex;height:100vh;height:100dvh}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#top{height:50px;flex:none;display:flex;align-items:center;gap:12px;padding:0 12px 0 16px;background:var(--panel);border-bottom:1px solid var(--line);z-index:10}
+#top .brand{font-weight:700;font-size:15px;white-space:nowrap}
+#views{display:flex;background:#efede6;border-radius:9px;padding:3px;margin-left:auto}
+#views button{border:0;background:none;padding:6px 16px;border-radius:7px;font-size:14px;color:var(--sub)}
+#views button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#app{display:flex;flex:1;min-height:0}
+#cmp{flex:1;overflow:auto;min-height:0;--s1:#2a78d6;--s2:#eb6834}
+.cwrap{max-width:1180px;margin:0 auto;padding:16px 14px 40px}
+.ccard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.ccard h2{font-size:15px;margin:0 0 12px}
+.ccard h3{font-size:14px;margin:0 0 8px}
+.cgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.cgrid label,.wgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}
+.wgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.wgrid label{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;color:var(--ink);font-size:13px}
+.wgrid input[type=range]{flex:1;min-width:90px;accent-color:var(--accent)}
+.wgrid b{width:14px;text-align:center}
+.wgrid select{width:auto;font-size:12px;padding:4px 6px}
+.tblwrap{overflow-x:auto;margin:0 -4px}
+#cTable{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+#cTable th{font-weight:600;color:var(--sub);font-size:12px;text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;position:sticky;top:0;background:#fff}
+#cTable th:hover{color:var(--ink)}
+#cTable th.sorted{color:var(--accent)}
+#cTable td{padding:9px 8px;border-bottom:1px solid #efede7;text-align:right;font-variant-numeric:tabular-nums}
+#cTable th.l,#cTable td.l{text-align:left}
+#cTable td.sch{position:sticky;left:0;background:#fff;min-width:150px;max-width:230px;white-space:normal}
+#cTable td.sch .nm{white-space:normal}
+#cTable td .sub{display:block;font-size:11px;color:var(--sub);font-weight:400}
+#cTable td.best{color:var(--accent);font-weight:700}
+#cTable td.na{color:#b9b6ac}
+.rk{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#d93025;color:#fff;font-weight:700;font-size:12px;align-items:center;justify-content:center}
+.scorebar{display:inline-block;width:60px;height:6px;border-radius:3px;background:#efede7;margin-left:6px;vertical-align:middle;overflow:hidden}
+.scorebar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--sub);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.bars{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:12px}
+.bars .bl{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.bars .track{display:flex;align-items:center;gap:6px;min-width:0}
+.bars .stack{display:flex;gap:2px;height:16px;flex:none}
+.bars .seg{height:100%}
+.bars .seg:last-child{border-radius:0 4px 4px 0}
+.bars .val{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cempty{color:var(--sub);text-align:center;padding:30px 10px;line-height:1.7}
+@media (max-width:900px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.wgrid,.charts{grid-template-columns:1fr}}
 #side{width:410px;flex:none;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);min-height:0}
 header{padding:14px 16px 12px;border-bottom:1px solid var(--line)}
 .hrow{display:flex;align-items:center;gap:8px}
@@ -17,7 +62,7 @@ header h1{font-size:16px;margin:0;flex:1}
 .baserow{margin-top:10px;display:flex;gap:8px;align-items:center}
 .baserow label{white-space:nowrap;color:var(--sub);font-size:12px}
 select,input,textarea,button{font:inherit;color:inherit}
-select,input[type=text],input[type=password],textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
+select,input[type=text],input[type=password],input[type=number],textarea{border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
 textarea{resize:vertical;min-height:34px;font-size:13px}
 button,.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;color:inherit}
 button:hover,.btn:hover{border-color:#c9c6bc}
@@ -126,6 +171,9 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
 .warnbox{background:#fbeee9;color:var(--warn);border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px;line-height:1.5}
 @media (max-width:820px){
   #app{flex-direction:column}
+  #top{gap:8px;padding:0 6px 0 12px}
+  #top .brand{font-size:13px}
+  #views button{padding:5px 12px}
   #mapwrap{order:-1;flex:none;height:52vh;height:52dvh}
   #side{width:100%;flex:1;border-right:0;border-top:1px solid var(--line)}
   header{padding:10px 12px}
@@ -134,10 +182,14 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
 </style>
 </head>
 <body>
+<div id="top">
+  <div class="brand">경북 관외전보 도우미</div>
+  <nav id="views"><button data-view="map" class="on">지도</button><button data-view="cmp">비교</button></nav>
+  <button class="icon" id="btnSettings" title="설정">⚙️</button>
+</div>
 <div id="app">
   <aside id="side">
     <header>
-      <div class="hrow"><h1>경북 관외전보 학교 지도</h1><button class="icon" id="btnSettings" title="설정">⚙️</button></div>
       <div class="meta" id="meta"></div>
       <div class="baserow"><label for="baseSel">기준 근거지</label><select id="baseSel"></select></div>
     </header>
@@ -183,11 +235,46 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
     <div id="maptype">
       <div class="seg"><button data-mode="road">기본</button><button data-mode="sky">스카이뷰</button><button data-mode="simple">단순</button><button data-mode="blank">경계만</button></div>
       <label class="bchk"><input type="checkbox" id="chkBounds"> 시·군 경계선</label>
+      <label class="bchk"><input type="checkbox" id="chkDim"> 희망학교 외 연하게</label>
     </div>
     <div id="pickbar">지도를 눌러 근거지 위치를 고르세요 <button id="btnPickCancel">취소</button></div>
     <div id="detail"></div>
   </main>
 </div>
+
+<div id="cmp" style="display:none"><div class="cwrap">
+  <section class="ccard">
+    <h2>내 통근 조건</h2>
+    <div class="cgrid">
+      <label>기준 근거지<select id="cBase"></select></label>
+      <label>연료<select id="cFuel"><option value="gas">휘발유</option><option value="diesel">경유</option><option value="lpg">LPG</option><option value="ev">전기</option></select></label>
+      <label><span id="cEffLbl">연비 (km/L)</span><input type="number" id="cEff" step="0.1" min="0.1"></label>
+      <label><span id="cPriceLbl">유가 (원/L)</span><input type="number" id="cPrice" step="1" min="0"></label>
+      <label>월 출근일<input type="number" id="cDays" min="1" max="31"></label>
+      <label>연 출근일<input type="number" id="cYear" min="1" max="366"></label>
+    </div>
+    <div class="hint" style="margin-top:8px">유가는 예시값이에요. 오피넷(opinet.co.kr)에서 경북 평균가를 확인해 넣으세요. 귀갓길도 출근길과 같은 시간·톨비로 계산합니다.</div>
+    <div class="toolbar" style="margin:10px 0 0"><button id="cCalc" class="primary">⏱ 소요시간·톨비 계산</button><span id="cStatus" class="hint"></span></div>
+  </section>
+  <section class="ccard">
+    <h2>종합 점수 기준 <span class="hint">중요한 만큼 올리세요 (0이면 반영 안 함)</span></h2>
+    <div class="wgrid">
+      <label>통근 시간 <input type="range" id="wTime" min="0" max="5"><b id="wTimeV"></b></label>
+      <label>통근 비용 <input type="range" id="wCost" min="0" max="5"><b id="wCostV"></b></label>
+      <label>학교 규모 <input type="range" id="wSize" min="0" max="5"><b id="wSizeV"></b>
+        <select id="wSizeDir"><option value="big">큰 학교 선호</option><option value="small">작은 학교 선호</option></select></label>
+    </div>
+  </section>
+  <section class="ccard">
+    <h2>학교별 비교 <span class="hint" id="cCount"></span></h2>
+    <div class="tblwrap"><table id="cTable"></table></div>
+    <div class="hint" style="margin-top:6px">열 제목을 누르면 정렬돼요. 초록색은 그 항목에서 가장 유리한 학교예요. 학교 이름을 누르면 지도에서 보여줍니다.</div>
+  </section>
+  <section class="ccard charts">
+    <div><h3>월 통근비</h3><div class="legend"><span><i style="background:var(--s1)"></i>유류비</span><span><i style="background:var(--s2)"></i>톨비</span></div><div id="chCost"></div></div>
+    <div><h3>월 통근 시간 <span class="hint">(왕복)</span></h3><div id="chTime"></div></div>
+  </section>
+</div></div>
 
 <div id="modal"><div class="box">
   <h2>설정</h2>
@@ -245,6 +332,10 @@ SIGUNS.forEach((g,i) => COLORS[g] = `hsl(${Math.round(((i*7) % SIGUNS.length) * 
 const LS = 'gbJeonbo.v1', LSK = 'gbJeonbo.keys';
 function load(k, d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } }
 let S = Object.assign({favs:[], bases:[], active:null, cache:{}, sort:'rank', mapMode:'road', showBounds:false}, load(LS, {}));
+const FUEL_DEFAULT = {gas:{eff:12, price:1650, eu:'km/L', pu:'원/L', el:'연비', pl:'유가'}, diesel:{eff:14, price:1550, eu:'km/L', pu:'원/L', el:'연비', pl:'유가'},
+  lpg:{eff:9, price:1050, eu:'km/L', pu:'원/L', el:'연비', pl:'LPG 가격'}, ev:{eff:5, price:350, eu:'km/kWh', pu:'원/kWh', el:'전비', pl:'충전 요금'}};
+S.cost = Object.assign({fuel:'gas', eff:12, price:1650, days:20, yearDays:190}, S.cost || {});
+S.w = Object.assign({time:3, cost:3, size:0, sizeDir:'big'}, S.w || {});
 let KEYS = Object.assign({js:'', rest:''}, load(LSK, {}));
 function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
 
@@ -276,13 +367,13 @@ async function fetchRoute(b, s, full){
     throw new Error(httpMsg(r.status) + (m ? ` – ${m}` : '')); }
   const j = await r.json(); const rt = j.routes && j.routes[0];
   if(!rt || rt.result_code !== 0) throw new Error(rt ? (rt.result_msg || '경로 없음') : '경로 없음');
-  const v = {sec: rt.summary.duration, m: rt.summary.distance, at: Date.now()};
+  const v = {sec: rt.summary.duration, m: rt.summary.distance, toll: (rt.summary.fare && rt.summary.fare.toll) || 0, at: Date.now()};
   S.cache[ck(b, s)] = v; save();
   return Object.assign({}, v, {sections: rt.sections});
 }
 function getTime(b, s, force){
   const k = ck(b, s);
-  if(!force && S.cache[k]) return Promise.resolve(S.cache[k]);
+  if(!force && S.cache[k] && S.cache[k].toll !== undefined) return Promise.resolve(S.cache[k]);
   if(inflight.has(k)) return inflight.get(k);
   const p = fetchRoute(b, s, false).finally(() => inflight.delete(k));
   inflight.set(k, p); return p;
@@ -392,13 +483,15 @@ document.querySelectorAll('#maptype [data-mode]').forEach(b => b.onclick = () =>
   if((S.mapMode === 'simple' || S.mapMode === 'blank') && !S.userSetBounds) S.showBounds = true;
   save(); applyMapMode();
 });
+$('chkDim').onchange = e => { S.dimOthers = e.target.checked; save(); refreshPins(); };
 $('chkBounds').onchange = e => { S.showBounds = e.target.checked; S.userSetBounds = true; save(); applyMapMode(); };
 
 function updLabels(){ if(map) $('map').classList.toggle('labels', map.getLevel() <= 7 || filterSg !== '전체'); }
 function refreshPins(){
   $('btnOnlyFav').classList.toggle('on', !!S.onlyFav);
   if(!map) return;
-  $('map').classList.toggle('dimmed', S.favs.length > 0);
+  $('chkDim').checked = !!S.dimOthers;
+  $('map').classList.toggle('dimmed', !!S.dimOthers && S.favs.length > 0);
   SCHOOLS.forEach(s => {
     const o = OV[s.id], fav = isFav(s.id);
     const vis = fav || (!S.onlyFav && (filterSg === '전체' || s.sg === filterSg));
@@ -511,6 +604,7 @@ function toggleFav(id){
 }
 function renderTabs(){ document.querySelector('[data-tab=favs]').textContent = `희망학교 (${S.favs.length})`; }
 function renderFavs(){
+  renderCompare();
   const box = $('favList'), ab = activeBase();
   $('favSort').value = S.sort;
   if(!S.favs.length){ box.innerHTML = `<div class="empty">아직 희망학교가 없어요.<br>지도에서 학교를 누르거나 '학교 찾기' 탭에서 ☆를 눌러 추가하세요.</div>`; $('favStatus').textContent=''; return; }
@@ -619,7 +713,7 @@ function renderBases(){
       <div class="hint" style="margin:4px 0 0 24px">${esc(b.addr || `${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}`)}</div></div>`).join('')
     : '<div class="empty" style="padding:10px">집·본가처럼 출퇴근 기준이 될 곳을 등록하세요.</div>';
 }
-function setActive(id){ S.active = id; save(); renderBases(); refreshBaseMarkers(); renderFavs(); renderSearch(); if(S.sel) renderDetail(); }
+function setActive(id){ S.active = id; save(); renderBases(); renderCompareBase(); refreshBaseMarkers(); renderFavs(); renderSearch(); if(S.sel) renderDetail(); }
 $('baseSel').addEventListener('change', e => setActive(e.target.value));
 $('baseList').addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); if(!a) return;
@@ -764,11 +858,135 @@ $('btnCopyLink').onclick = async () => {
 };
 $('btnShareLink').onclick = () => { navigator.share({title: '경북 관외전보 지도 설정', url: $('syncLink').value}).catch(() => {}); };
 
+/* ---------- view switch ---------- */
+function switchView(v){
+  S.view = v; save();
+  document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $('app').style.display = v === 'map' ? 'flex' : 'none';
+  $('cmp').style.display = v === 'cmp' ? 'block' : 'none';
+  if(v === 'map' && map){ const c = map.getCenter(); map.relayout(); map.setCenter(c); }
+  if(v === 'cmp') renderCompare();
+}
+document.querySelectorAll('#views button').forEach(b => b.onclick = () => switchView(b.dataset.view));
+
+/* ---------- compare ---------- */
+const fmtWon = n => n >= 100000 ? `${(n / 10000).toFixed(1)}만원` : `${Math.max(0, Math.round(n / 10) * 10).toLocaleString()}원`;
+const fmtHM = min => { min = Math.round(min); return min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간 ${min % 60 ? (min % 60) + '분' : ''}`.trim(); };
+function metrics(s, b){
+  const c = b && S.cache[ck(b, s)]; if(!c) return null;
+  const C = S.cost, fuel = C.eff > 0 ? c.m / 1000 / C.eff * C.price : 0;
+  const toll = c.toll === undefined ? null : c.toll;
+  const day = 2 * (fuel + (toll || 0));
+  return {sec: c.sec, m: c.m, toll, fuel, day, dayFuel: 2 * fuel, dayToll: 2 * (toll || 0),
+          month: day * C.days, monthFuel: 2 * fuel * C.days, monthToll: 2 * (toll || 0) * C.days,
+          year: day * C.yearDays, monthMin: 2 * c.sec * C.days / 60};
+}
+function renderCompareBase(){
+  const ab = activeBase();
+  $('cBase').innerHTML = S.bases.length ? S.bases.map(b => `<option value="${b.id}" ${ab && ab.id === b.id ? 'selected' : ''}>🏠 ${esc(b.name)}</option>`).join('') : '<option>근거지 없음</option>';
+}
+function syncCostInputs(){
+  const C = S.cost, F = FUEL_DEFAULT[C.fuel];
+  $('cFuel').value = C.fuel; $('cEff').value = C.eff; $('cPrice').value = C.price; $('cDays').value = C.days; $('cYear').value = C.yearDays;
+  $('cEffLbl').textContent = `${F.el} (${F.eu})`; $('cPriceLbl').textContent = `${F.pl} (${F.pu})`;
+  ['Time', 'Cost', 'Size'].forEach(k => { const v = S.w[k.toLowerCase()]; $('w' + k).value = v; $('w' + k + 'V').textContent = v; });
+  $('wSizeDir').value = S.w.sizeDir;
+}
+function renderCompare(){
+  if($('cmp').style.display === 'none') return;
+  const ab = activeBase(), box = $('cTable');
+  const rows = S.favs.map((f, i) => ({f, rank: i + 1, s: BY_ID[f.id]})).filter(x => x.s);
+  $('cCount').textContent = rows.length ? `${rows.length}곳` : '';
+  const needCalc = ab ? rows.filter(x => { const c = S.cache[ck(ab, x.s)]; return !c || c.toll === undefined; }).length : 0;
+  if(!$('cStatus').dataset.busy) $('cStatus').textContent = !ab ? '지도 탭의 근거지에서 출발지를 먼저 등록하세요.' : !KEYS.rest ? '⚙️ 설정에서 REST API 키를 넣어야 계산돼요.' : needCalc ? `계산이 필요한 학교 ${needCalc}곳` : '모두 계산됨 · 계산한 시점의 교통상황 기준';
+  if(!rows.length){ box.innerHTML = `<tr><td class="cempty">아직 희망학교가 없어요. 지도 탭에서 학교를 눌러 '희망학교 추가'를 해 주세요.</td></tr>`; $('chCost').innerHTML = $('chTime').innerHTML = ''; return; }
+  rows.forEach(x => { x.m = metrics(x.s, ab); x.stu = x.s.info && x.s.info.stu != null ? x.s.info.stu : null; });
+  // score
+  const W = S.w, wsum = (+W.time) + (+W.cost) + (+W.size);
+  const ok = rows.filter(x => x.m);
+  const rng = f => { const v = ok.map(f).filter(v => v != null); return [Math.min(...v), Math.max(...v)]; };
+  const [t0, t1] = rng(x => x.m.sec), [c0, c1] = rng(x => x.m.day), [z0, z1] = rng(x => x.stu);
+  const low = (v, a, b) => b > a ? (b - v) / (b - a) : 1, high = (v, a, b) => b > a ? (v - a) / (b - a) : 1;
+  rows.forEach(x => {
+    if(!x.m || !wsum){ x.score = null; return; }
+    const sz = x.stu == null ? .5 : W.sizeDir === 'big' ? high(x.stu, z0, z1) : low(x.stu, z0, z1);
+    x.score = Math.round(100 * (W.time * low(x.m.sec, t0, t1) + W.cost * low(x.m.day, c0, c1) + W.size * sz) / wsum);
+  });
+  // columns
+  const cols = [
+    {k:'rank', h:'희망', l:true, v:x => x.rank, cell:x => `<span class="rk">${x.rank}</span>`},
+    {k:'name', h:'학교', l:true, v:x => x.s.name, cell:x => `<span class="nm" data-go="${x.s.id}">${esc(x.s.name)}</span> <span class="chip" style="--c:${COLORS[x.s.sg]}">${esc(x.s.sg)}</span>${x.f.memo ? `<span class="sub">${esc(x.f.memo)}</span>` : ''}`, cls:'sch'},
+    {k:'score', h:'종합 점수', v:x => x.score, best:'max', cell:x => x.score == null ? '—' : `${x.score}<span class="scorebar"><i style="width:${x.score}%"></i></span>`},
+    {k:'sec', h:'편도 시간', v:x => x.m && x.m.sec, best:'min', cell:x => fmtDur(x.m.sec)},
+    {k:'m', h:'편도 거리', v:x => x.m && x.m.m, best:'min', cell:x => fmtKm(x.m.m)},
+    {k:'toll', h:'편도 톨비', v:x => x.m && x.m.toll, best:'min', cell:x => x.m.toll == null ? '<span class="sub">재계산 필요</span>' : x.m.toll ? `${x.m.toll.toLocaleString()}원` : '없음'},
+    {k:'day', h:'하루 왕복비', v:x => x.m && x.m.day, best:'min', cell:x => fmtWon(x.m.day)},
+    {k:'month', h:'월 통근비', v:x => x.m && x.m.month, best:'min', cell:(x, b) => `${fmtWon(x.m.month)}${b != null && x.m.month - b >= 1000 ? `<span class="sub">+${fmtWon(x.m.month - b)}</span>` : ''}`},
+    {k:'year', h:'연 통근비', v:x => x.m && x.m.year, best:'min', cell:x => fmtWon(x.m.year)},
+    {k:'monthMin', h:'월 통근 시간', v:x => x.m && x.m.monthMin, best:'min', cell:x => fmtHM(x.m.monthMin)},
+    {k:'stu', h:'학생·학급·교원', v:x => x.stu, cell:x => x.stu == null ? '—' : `${x.stu}명<span class="sub">${x.s.info.cls}학급 · 교원 ${x.s.info.staff ? x.s.info.staff.total : x.s.info.tch}</span>`},
+  ];
+  const sort = S.cmpSort || {k: wsum ? 'score' : 'month', d: wsum ? -1 : 1};
+  const sc = cols.find(c => c.k === sort.k) || cols[0];
+  rows.sort((a, b) => { const va = sc.v(a), vb = sc.v(b);
+    if(va == null && vb == null) return a.rank - b.rank; if(va == null) return 1; if(vb == null) return -1;
+    return (typeof va === 'string' ? va.localeCompare(vb, 'ko') : va - vb) * sort.d || a.rank - b.rank; });
+  const bestOf = {}; cols.forEach(c => { if(!c.best) return; const v = rows.map(c.v).filter(v => v != null); if(v.length > 1) bestOf[c.k] = c.best === 'min' ? Math.min(...v) : Math.max(...v); });
+  box.innerHTML = `<thead><tr>${cols.map(c => `<th class="${c.l ? 'l' : ''} ${c.k === sort.k ? 'sorted' : ''}" data-k="${c.k}">${c.h}${c.k === sort.k ? (sort.d > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(x => `<tr>${cols.map(c => {
+      const v = c.v(x), need = !['rank', 'name', 'stu', 'score'].includes(c.k);
+      if(need && !x.m) return `<td class="na">${c.k === 'sec' ? '미계산' : '—'}</td>`;
+      const best = bestOf[c.k] != null && v === bestOf[c.k];
+      return `<td class="${c.l ? 'l' : ''} ${c.cls || ''} ${best ? 'best' : ''}">${c.cell(x, bestOf[c.k])}</td>`;
+    }).join('')}</tr>`).join('') + '</tbody>';
+  // charts
+  const cr = rows.filter(x => x.m);
+  if(!cr.length){ $('chCost').innerHTML = $('chTime').innerHTML = '<div class="cempty">소요시간을 계산하면 그래프가 나와요.</div>'; return; }
+  const maxC = Math.max(...cr.map(x => x.m.month)) || 1, maxT = Math.max(...cr.map(x => x.m.monthMin)) || 1;
+  const lbl = x => `<span class="bl" title="${esc(x.s.name)}">${x.rank}. ${esc(short(x.s.name))}</span>`;
+  $('chCost').innerHTML = `<div class="bars">${cr.map(x => `${lbl(x)}<div class="track" title="${esc(x.s.name)}
+유류비 ${fmtWon(x.m.monthFuel)} + 톨비 ${fmtWon(x.m.monthToll)}"><div class="stack" style="width:${Math.max(2, 70 * x.m.month / maxC)}%">
+      <div class="seg" style="flex:${x.m.monthFuel || 0.0001};background:var(--s1)"></div>${x.m.monthToll ? `<div class="seg" style="flex:${x.m.monthToll};background:var(--s2)"></div>` : ''}</div><span class="val">${fmtWon(x.m.month)}</span></div>`).join('')}</div>`;
+  $('chTime').innerHTML = `<div class="bars">${cr.map(x => `${lbl(x)}<div class="track" title="${esc(x.s.name)}
+하루 왕복 ${fmtHM(2 * x.m.sec / 60)} × ${S.cost.days}일"><div class="stack" style="width:${Math.max(2, 70 * x.m.monthMin / maxT)}%"><div class="seg" style="flex:1;background:var(--s1)"></div></div><span class="val">${fmtHM(x.m.monthMin)}</span></div>`).join('')}</div>`;
+}
+$('cTable').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if(go){ switchView('map'); selectSchool(go.dataset.go); return; }
+  const th = e.target.closest('th[data-k]'); if(!th) return;
+  const k = th.dataset.k, cur = S.cmpSort || {};
+  const defDir = ['score', 'stu'].includes(k) ? -1 : 1;
+  S.cmpSort = {k, d: cur.k === k ? -cur.d : defDir}; save(); renderCompare();
+});
+$('cBase').addEventListener('change', e => setActive(e.target.value));
+$('cFuel').addEventListener('change', e => { const F = FUEL_DEFAULT[e.target.value]; S.cost.fuel = e.target.value; S.cost.eff = F.eff; S.cost.price = F.price; save(); syncCostInputs(); renderCompare(); });
+[['cEff', 'eff'], ['cPrice', 'price'], ['cDays', 'days'], ['cYear', 'yearDays']].forEach(([id, k]) => $(id).addEventListener('input', e => { const v = parseFloat(e.target.value); if(v > 0){ S.cost[k] = v; save(); renderCompare(); } }));
+[['wTime', 'time'], ['wCost', 'cost'], ['wSize', 'size']].forEach(([id, k]) => $(id).addEventListener('input', e => { S.w[k] = +e.target.value; $(id + 'V').textContent = e.target.value; save(); renderCompare(); }));
+$('wSizeDir').addEventListener('change', e => { S.w.sizeDir = e.target.value; save(); renderCompare(); });
+$('cCalc').onclick = async () => {
+  const ab = activeBase();
+  if(!ab) return alert('먼저 지도 탭 → 근거지에서 출발지를 등록해 주세요.');
+  if(!KEYS.rest) return alert('⚙️ 설정에서 REST API 키를 넣어 주세요.');
+  const todo = S.favs.map(f => BY_ID[f.id]).filter(s => s && !(S.cache[ck(ab, s)] && S.cache[ck(ab, s)].toll !== undefined));
+  const force = !todo.length && confirm('모두 계산되어 있어요. 지금 교통상황으로 다시 계산할까요?');
+  const list = todo.length ? todo : force ? S.favs.map(f => BY_ID[f.id]).filter(Boolean) : [];
+  if(!list.length) return;
+  const st = $('cStatus'); st.dataset.busy = 1; $('cCalc').disabled = true; let fail = 0, err = '';
+  for(let i = 0; i < list.length; i++){
+    st.textContent = `계산 중… ${i}/${list.length}`;
+    try { await getTime(ab, list[i], true); } catch(e){ fail++; err = e.message; if(/키|권한|사용량/.test(e.message)) break; }
+    renderCompare(); await new Promise(r => setTimeout(r, 120));
+  }
+  delete st.dataset.busy; $('cCalc').disabled = false; renderFavs();
+  st.innerHTML = `완료` + (fail ? ` · <span class="err">실패 ${fail}건 (${esc(err)})</span>` : '');
+};
+
 /* ---------- boot ---------- */
 (async () => {
   await readSyncHash();
   $('meta').textContent = `경북 초등학교 ${SCHOOLS.length}곳 · 학교위치 표준데이터 ${DATA_DATE} 기준`;
-  renderTabs(); renderBases(); renderFavs(); renderSearch();
+  renderTabs(); renderBases(); renderCompareBase(); syncCostInputs();
+  switchView(S.view === 'cmp' ? 'cmp' : 'map');
+  renderFavs(); renderSearch();
   loadSDK();
 })();
 </script>
