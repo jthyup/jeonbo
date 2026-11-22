@@ -54,12 +54,17 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 .bars .bl{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
 .bars .track{display:flex;align-items:center;gap:6px;min-width:0}
 .bars .stack{display:flex;gap:2px;height:16px;flex:none}
-.bars .seg{height:100%}
+.bars .seg{height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;min-width:0}
+.bars .seg em{font-style:normal;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;padding:0 4px}
+.bars .val .brk{font-weight:400;color:var(--sub);font-size:11px}
+.capturing .bars .seg em{font-size:13px}
+.capturing .bars .val .brk{font-size:13px}
 .bars .seg:last-child{border-radius:0 4px 4px 0}
 .bars .val{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .cbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px}
 .caphead{display:none}
-.capturing .cwrap{width:1180px;max-width:none}
+.capturing .cwrap{width:max-content;min-width:1180px;max-width:none}
+.capturing #cTable td.sch{white-space:nowrap;max-width:none}
 .capturing .cbar,.capturing #cCalc,.capturing #cStatus,.capturing .tip,.capturing .c-cond,.capturing .c-w,.capturing .caphead{display:none!important}
 .capturing .cwrap{padding-top:0}
 .capturing .ccard h2{font-size:18px}
@@ -236,6 +241,17 @@ details.more summary{cursor:pointer;color:var(--accent);padding:2px 0}
 .trouble td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
 .trouble td:first-child{width:34%;color:var(--ink)}
 @media (max-width:820px){#top .brand{display:none}#views{margin-left:0}#views button{padding:5px 9px;font-size:13px}.steps>li{padding-left:54px}.steps>li::before{left:12px}}
+#shotModal{position:fixed;inset:0;background:rgba(20,24,22,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+#shotModal.on{display:flex}
+#shotModal .sbox{background:#fff;border-radius:14px;width:min(1200px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#shotModal .shead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#shotModal .shead b{font-size:15px}
+#shotModal .shead .icon{margin-left:auto}
+#shotModal .simg{flex:1;overflow:auto;background:#eceae3;padding:10px;min-height:0}
+#shotModal .simg img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:zoom-in}
+#shotModal .simg.zoom img{width:auto;max-width:none;cursor:zoom-out}
+#shotModal .sfoot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+#shotModal .sfoot .hint{margin-right:auto}
 .gchip{font-size:11px;padding:1px 6px;border-radius:10px;background:#fdecea;color:#b3261e;white-space:nowrap;font-weight:600}
 code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-break:break-all}
 .warnbox{background:#fbeee9;color:var(--warn);border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px;line-height:1.5}
@@ -406,6 +422,11 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
   </section>
 </div></div>
 
+<div id="shotModal"><div class="sbox">
+  <div class="shead"><b>이미지 미리보기</b><span class="hint" id="shotInfo"></span><button class="icon" id="shotClose" title="닫기">✕</button></div>
+  <div class="simg"><img id="shotImg" alt="비교 이미지 미리보기"></div>
+  <div class="sfoot"><span class="hint">확대해서 확인한 뒤 저장하세요.</span><button id="shotCancel">닫기</button><button class="primary" id="shotSave">⬇ 다운로드</button></div>
+</div></div>
 <div id="setv" style="display:none"><div class="cwrap">
   <section class="ccard">
     <h2>급지·전보점수 <span class="hint">시·군마다 1년 근무 시 받는 전보점수</span></h2>
@@ -532,6 +553,7 @@ const activeBase = () => S.bases.find(b => b.id === S.active) || S.bases[0] || n
 const ck = (b, s) => b.id + '|' + s.id;
 const webOrigin = () => /^https?:$/.test(location.protocol) && location.origin && location.origin !== 'null' ? location.origin : null;
 const NO_ORIGIN = '(지금은 미리보기나 파일로 열린 상태라 주소가 없어요. GitHub Pages 주소로 열면 여기에 표시돼요)';
+const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const uid = () => Math.random().toString(36).slice(2, 9);
 
 /* ---------- directions (Kakao Mobility) ---------- */
@@ -1073,7 +1095,7 @@ $('btnSaveKeys').onclick = () => {
 $('btnExport').onclick = () => {
   const blob = new Blob([JSON.stringify({app: 'gbJeonbo', v: 1, exported: new Date().toISOString(), data: S}, null, 1)], {type: 'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `관외전보_백업_${curProf().name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+  a.download = `관외전보_백업_${curProf().name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${localDate()}.json`; a.click(); URL.revokeObjectURL(a.href);
 };
 $('btnImport').onclick = () => $('fileImport').click();
 $('fileImport').onchange = async e => {
@@ -1232,9 +1254,9 @@ function renderCompare(){
   });
   // columns
   const cols = [
-    {k:'rank', h:'희망', l:true, v:x => x.rank, cell:x => `<span class="rk">${x.rank}</span>`},
+    {k:'rank', h:'희망', l:true, v:x => x.rank, cell:x => `<span class="rk" style="background:${COLORS[x.s.sg]}" title="${esc(x.s.sg)}">${x.rank}</span>`},
     {k:'name', h:'학교', l:true, v:x => x.s.name, cell:x => `<span class="nm" data-go="${x.s.id}">${esc(x.s.name)}</span> <span class="chip" style="${CHIPCSS[x.s.sg]}">${esc(x.s.sg)}</span>${x.f.memo ? `<span class="sub">${esc(x.f.memo)}</span>` : ''}`, cls:'sch'},
-    {k:'score', h:'종합 점수', v:x => x.score, best:'max', cell:x => x.score == null ? '—' : `${x.score}<span class="scorebar"><i style="width:${x.score}%"></i></span>`},
+    {k:'score', h:'종합 점수', v:x => x.score, best:'max', cell:x => x.score == null ? '—' : `${x.score}<span class="scorebar" style="background:linear-gradient(90deg,#1f6f5c ${x.score}%,#efede7 ${x.score}%)"></span>`},
     {k:'sec', h:`출근 ${S.commute.out}`, v:x => x.m && x.m.sec, best:'min', cell:x => fmtDur(x.m.sec)},
     {k:'secB', h:`퇴근 ${S.commute.back}`, v:x => x.m && x.m.secB, best:'min', cell:x => fmtDur(x.m.secB)},
     {k:'m', h:'편도 거리', v:x => x.m && x.m.m, best:'min', cell:x => fmtKm(x.m.m)},
@@ -1264,9 +1286,12 @@ function renderCompare(){
   if(!cr.length){ $('chCost').innerHTML = $('chTime').innerHTML = '<div class="cempty">소요시간을 계산하면 그래프가 나와요.</div>'; return; }
   const maxC = Math.max(...cr.map(x => x.m.month)) || 1, maxT = Math.max(...cr.map(x => x.m.monthMin)) || 1;
   const lbl = x => `<span class="bl" title="${esc(x.s.name)}">${x.rank}. ${esc(short(x.s.name))}</span>`;
-  $('chCost').innerHTML = `<div class="bars">${cr.map(x => `${lbl(x)}<div class="track" title="${esc(x.s.name)}
-유류비 ${fmtWon(x.m.monthFuel)} + 톨비 ${fmtWon(x.m.monthToll)}"><div class="stack" style="width:${Math.max(2, 70 * x.m.month / maxC)}%">
-      <div class="seg" style="flex:${x.m.monthFuel || 0.0001};background:var(--s1)"></div>${x.m.monthToll ? `<div class="seg" style="flex:${x.m.monthToll};background:var(--s2)"></div>` : ''}</div><span class="val">${fmtWon(x.m.month)}</span></div>`).join('')}</div>`;
+  const fmtS = n => n >= 10000 ? `${(n / 10000).toFixed(1)}만` : `${Math.round(n / 10) * 10}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  $('chCost').innerHTML = `<div class="bars">${cr.map(x => {
+    const wBar = Math.max(2, 70 * x.m.month / maxC), pf = wBar * x.m.monthFuel / (x.m.month || 1), pt = wBar * x.m.monthToll / (x.m.month || 1);
+    const inF = pf >= 13, inT = pt >= 13, tail = (!inF || (x.m.monthToll && !inT)) ? ` <span class="brk">(유류 ${fmtS(x.m.monthFuel)}${x.m.monthToll ? ` · 톨 ${fmtS(x.m.monthToll)}` : ''})</span>` : '';
+    return `${lbl(x)}<div class="track" title="${esc(x.s.name)}\n유류비 ${fmtWon(x.m.monthFuel)} + 톨비 ${fmtWon(x.m.monthToll)}"><div class="stack" style="width:${wBar}%">
+      <div class="seg" style="flex:${x.m.monthFuel || 0.0001};background:var(--s1)">${inF ? `<em>${fmtS(x.m.monthFuel)}</em>` : ''}</div>${x.m.monthToll ? `<div class="seg" style="flex:${x.m.monthToll};background:var(--s2)">${inT ? `<em>${fmtS(x.m.monthToll)}</em>` : ''}</div>` : ''}</div><span class="val">${fmtWon(x.m.month)}${tail}</span></div>`; }).join('')}</div>`;
   $('chTime').innerHTML = `<div class="bars">${cr.map(x => `${lbl(x)}<div class="track" title="${esc(x.s.name)}
 출근 ${fmtDur(x.m.sec)} + 퇴근 ${fmtDur(x.m.secB)} × ${S.cost.days}일"><div class="stack" style="width:${Math.max(2, 70 * x.m.monthMin / maxT)}%"><div class="seg" style="flex:1;background:var(--s1)"></div></div><span class="val">${fmtHM(x.m.monthMin)}</span></div>`).join('')}</div>`;
 }
@@ -1439,18 +1464,39 @@ $('btnShot').onclick = async () => {
     const og = out.getContext('2d'); og.fillStyle = '#f5f4ef'; og.fillRect(0, 0, out.width, out.height);
     og.drawImage(ban.cv, 0, 0); og.drawImage(mapCv, 0, ban.H * 2); og.drawImage(canvas, PW * 2, ban.H * 2);
     const blob = await new Promise(r => out.toBlob(r, 'image/jpeg', 0.92));
-    const name = `관외전보_비교_${curProf().name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${now.toISOString().slice(0, 10)}.jpg`;
-    const file = new File([blob], name, {type: 'image/jpeg'});
-    const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
-    if(mobile && navigator.canShare && navigator.canShare({files: [file]})){
-      try { await navigator.share({files: [file], title: '관외전보 통근 비교'}); } catch(e){}
-    } else {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
-    }
-    msg.textContent = '저장했어요';
+    const name = `관외전보_비교_${curProf().name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${localDate()}.jpg`;
+    openShot(blob, name, out.width, out.height);
+    msg.textContent = '';
   } catch(e){ msg.textContent = ''; alert('이미지를 만들지 못했어요.\n' + (window.html2canvas ? '오류: ' + ((e && e.message) || e) : '이미지 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.')); }
   btn.disabled = false; setTimeout(() => msg.textContent = '', 4000);
+};
+
+/* ---------- image preview ---------- */
+let shot = null;
+function openShot(blob, name, w, h){
+  if(shot) URL.revokeObjectURL(shot.url);
+  shot = {blob, name, url: URL.createObjectURL(blob)};
+  $('shotImg').src = shot.url; $('shotImg').parentElement.classList.remove('zoom');
+  $('shotInfo').textContent = `${name} · ${w}×${h} · ${(blob.size / 1024 / 1024).toFixed(1)}MB`;
+  const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+  $('shotSave').textContent = mobile ? '⬇ 저장 / 공유' : '⬇ 다운로드';
+  $('shotModal').classList.add('on');
+}
+function closeShot(){ $('shotModal').classList.remove('on'); }
+$('shotClose').onclick = $('shotCancel').onclick = closeShot;
+$('shotModal').addEventListener('click', e => { if(e.target.id === 'shotModal') closeShot(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeShot(); });
+$('shotImg').onclick = () => $('shotImg').parentElement.classList.toggle('zoom');
+$('shotSave').onclick = async () => {
+  if(!shot) return;
+  const file = new File([shot.blob], shot.name, {type: 'image/jpeg'});
+  const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+  if(mobile && navigator.canShare && navigator.canShare({files: [file]})){
+    try { await navigator.share({files: [file], title: '관외전보 통근 비교'}); } catch(e){}
+  } else {
+    const a = document.createElement('a'); a.href = shot.url; a.download = shot.name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
 };
 
 /* ---------- boot ---------- */
