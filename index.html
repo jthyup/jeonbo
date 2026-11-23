@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="관외전보">
 <title>경북 관외전보 도우미</title>
+<!-- 방문자 수 집계(GoatCounter): 쿠키·IP 저장 없이 방문 횟수만 셉니다. 앱 데이터는 보내지 않아요. -->
+<script data-goatcounter="https://jthyupjeonbo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
 :root{--bg:#f5f4ef;--panel:#fff;--ink:#1c2320;--sub:#6a716d;--line:#e3e1da;--accent:#1f6f5c;--accent2:#e6f1ed;--star:#e2a100;--warn:#b3412f}
 *{box-sizing:border-box}
@@ -418,6 +420,7 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
       <li><b>키는 남에게 보내지 마세요.</b> 다른 사람은 이 안내대로 각자 키를 받으면 돼요. 같은 사이트 주소를 여러 사람이 각자 자기 카카오 앱에 등록해도 괜찮아요.</li>
       <li><b>키가 새어 나간 것 같으면</b> 카카오 디벨로퍼스의 키 화면에서 <b>재발급</b>하고, 새 키를 설정 탭에 다시 넣으세요.</li>
       <li>개인이 쓰는 정도는 <b>무료 사용량 안에서</b> 충분해요. 한 번 계산한 소요시간은 저장해 두고 다시 묻지 않아요.</li>
+      <li><b>방문자 수 집계 안내</b>: 이 사이트는 몇 명이 이용하는지만 알기 위해 GoatCounter로 방문 횟수를 셉니다. 쿠키를 쓰지 않고 IP 주소 같은 개인정보도 저장하지 않아요. 희망학교·근거지·메모·카카오 키 같은 입력 내용은 어디에도 보내지 않고 이 브라우저에만 저장됩니다.</li>
     </ul>
   </section>
 </div></div>
@@ -540,7 +543,7 @@ S.w = Object.assign({time:3, cost:3, size:0, sizeDir:'big', pts:0}, S.w || {});
 if(S.cost.years == null) S.cost.years = 4;
 S.commute = Object.assign({out:'07:30', back:'16:30'}, S.commute || {});
 const DEFAULT_GRADE = {levels:[{id:'g1', name:'1급지', pts:1.5}, {id:'g2', name:'2급지', pts:1.9}, {id:'g3', name:'3급지', pts:2.3}, {id:'g4', name:'4급지', pts:2.7}],
-  sg:{'칠곡군':'g1','경산시':'g1','구미시':'g2','성주군':'g2','고령군':'g2','포항시':'g3','경주시':'g3','김천시':'g3','영천시':'g3','상주시':'g3','의성군':'g4','영주시':'g4','청송군':'g4'}};
+  sg:{'경산시':'g1','칠곡군':'g1','고령군':'g2','구미시':'g2','성주군':'g2','청도군':'g2','경주시':'g3','김천시':'g3','문경시':'g3','상주시':'g3','안동시':'g3','영천시':'g3','포항시':'g3','봉화군':'g4','영덕군':'g4','영양군':'g4','영주시':'g4','예천군':'g4','울릉군':'g4','울진군':'g4','의성군':'g4','청송군':'g4'}};
 if(!S.grade) S.grade = JSON.parse(JSON.stringify(DEFAULT_GRADE));
 function gradeOf(sg){ const id = S.grade.sg[sg]; const lv = id && S.grade.levels.find(l => l.id === id); return lv || null; }
 const ptsOf = sg => { const g = gradeOf(sg); return g ? +g.pts || 0 : 0; };
