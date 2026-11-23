@@ -223,6 +223,23 @@ details.more summary{cursor:pointer;color:var(--accent);padding:2px 0}
 .kbox label{display:block;font-size:12px;color:var(--sub);margin:10px 0 4px}
 .lvrow{display:grid;grid-template-columns:1fr 150px auto;gap:8px;align-items:center;margin-bottom:6px}
 .lvrow .u{font-size:12px;color:var(--sub);white-space:nowrap}
+.sgcols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);gap:10px;overflow-x:auto;padding-bottom:4px}
+.sggroup{border:1px solid var(--line);border-radius:10px;padding:10px 10px;background:#fcfbf8;min-width:0}
+.sggroup .sggrid{display:flex;flex-direction:column;gap:6px}
+.sgchip{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;cursor:grab;user-select:none;touch-action:none}
+.sgchip i{width:9px;height:9px;border-radius:50%;flex:none}
+.sgchip .grip{margin-left:auto;color:#c4c1b8;font-size:12px;letter-spacing:-2px}
+.sgchip:hover{border-color:#c9c6bc}
+.sgchip.dragging{opacity:.35}
+.sgghost{position:fixed;z-index:100;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.25);transform:rotate(-2deg);cursor:grabbing}
+.sggroup.over{border-color:var(--accent);background:var(--accent2);box-shadow:0 0 0 2px var(--accent2)}
+.sgempty{border:1.5px dashed var(--line);border-radius:8px;padding:12px 6px;text-align:center;font-size:12px;color:var(--sub)}
+.sggroup.none{background:#fff;border-style:dashed}
+.sghead{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-bottom:8px;font-size:14px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.sghead span{color:#b3261e;font-weight:700;font-size:13px}
+.sggroup.none .sghead span{color:var(--sub)}
+.sghead em{margin-left:auto;font-style:normal;font-size:12px;color:var(--sub)}
+
 .sggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .sggrid label{display:flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
 .sggrid label span{flex:1;white-space:nowrap}
@@ -254,6 +271,11 @@ details.more summary{cursor:pointer;color:var(--accent);padding:2px 0}
 #shotModal .simg.zoom img{width:auto;max-width:none;cursor:zoom-out}
 #shotModal .sfoot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
 #shotModal .sfoot .hint{margin-right:auto}
+#gradeNotice{position:fixed;inset:0;background:rgba(20,24,22,.45);z-index:70;display:flex;align-items:center;justify-content:center;padding:16px}
+#gradeNotice .gn{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+#gradeNotice .gn>b{font-size:16px}
+#gradeNotice ul{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.8}
+#gradeNotice .gnb{display:flex;gap:8px;justify-content:flex-end}
 .gchip{font-size:11px;padding:1px 6px;border-radius:10px;background:#fdecea;color:#b3261e;white-space:nowrap;font-weight:600}
 code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-break:break-all}
 .warnbox{background:#fbeee9;color:var(--warn);border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px;line-height:1.5}
@@ -437,8 +459,8 @@ code{background:#f1efe9;padding:1px 5px;border-radius:4px;font-size:12px;word-br
     <div id="lvList"></div>
     <button id="btnAddLv" class="sm" style="margin-top:6px">＋ 급지 추가</button>
     <div class="sec">시·군별 급지</div>
-    <div class="sggrid" id="sgGrade"></div>
-    <div class="hint" style="margin-top:8px">'미지정'인 시·군은 전보점수 0점으로 계산해요. 바꾸면 바로 저장되고 지도·비교 탭에 반영됩니다.</div>
+    <div id="sgGrade"></div>
+    <div class="hint" style="margin-top:8px">시·군을 <b>끌어서 다른 급지 칸에 놓으면</b> 급지가 바뀌고, 지도·비교 탭에도 바로 반영돼요. '미지정' 칸에 놓으면 0점으로 계산해요.</div>
   </section>
   <section class="ccard">
     <h2>출퇴근 시각 <span class="hint">다음 주 월~금 이 시각에 출발했을 때의 예상 시간을 평균내요</span></h2>
@@ -534,7 +556,7 @@ if(!PROF.list.some(p => p.id === PROF.cur)) PROF.cur = PROF.list[0].id;
 const lsKey = id => id === 'p0' ? LS : LS + '.' + id;
 const curProf = () => PROF.list.find(p => p.id === PROF.cur);
 function saveProf(){ try { localStorage.setItem(LSP, JSON.stringify(PROF)); } catch(e){} }
-const SHARED_KEYS = ['grade', 'mapMode', 'showBounds', 'userSetBounds', 'dimOthers', 'view'];
+const SHARED_KEYS = ['grade', 'gradeVer', 'mapMode', 'showBounds', 'userSetBounds', 'dimOthers', 'view'];
 let S = Object.assign({favs:[], bases:[], active:null, cache:{}, sort:'rank', mapMode:'road', showBounds:false}, load(lsKey(PROF.cur), {}));
 const FUEL_DEFAULT = {gas:{eff:12, price:1650, eu:'km/L', pu:'원/L', el:'연비', pl:'유가'}, diesel:{eff:14, price:1550, eu:'km/L', pu:'원/L', el:'연비', pl:'유가'},
   lpg:{eff:9, price:1050, eu:'km/L', pu:'원/L', el:'연비', pl:'LPG 가격'}, ev:{eff:5, price:350, eu:'km/kWh', pu:'원/kWh', el:'전비', pl:'충전 요금'}};
@@ -543,8 +565,15 @@ S.w = Object.assign({time:3, cost:3, size:0, sizeDir:'big', pts:0}, S.w || {});
 if(S.cost.years == null) S.cost.years = 4;
 S.commute = Object.assign({out:'07:30', back:'16:30'}, S.commute || {});
 const DEFAULT_GRADE = {levels:[{id:'g1', name:'1급지', pts:1.5}, {id:'g2', name:'2급지', pts:1.9}, {id:'g3', name:'3급지', pts:2.3}, {id:'g4', name:'4급지', pts:2.7}],
-  sg:{'경산시':'g1','칠곡군':'g1','고령군':'g2','구미시':'g2','성주군':'g2','청도군':'g2','경주시':'g3','김천시':'g3','문경시':'g3','상주시':'g3','안동시':'g3','영천시':'g3','포항시':'g3','봉화군':'g4','영덕군':'g4','영양군':'g4','영주시':'g4','예천군':'g4','울릉군':'g4','울진군':'g4','의성군':'g4','청송군':'g4'}};
-if(!S.grade) S.grade = JSON.parse(JSON.stringify(DEFAULT_GRADE));
+  sg:{'경산시':'g1','칠곡군':'g1','고령군':'g2','구미시':'g2','성주군':'g2','영천시':'g2','청도군':'g2','경주시':'g3','김천시':'g3','문경시':'g3','상주시':'g3','안동시':'g3','영주시':'g3','포항시':'g3','봉화군':'g4','영덕군':'g4','영양군':'g4','예천군':'g4','울릉군':'g4','울진군':'g4','의성군':'g4','청송군':'g4'}};
+// 기본 급지 버전: 기본값을 바꿀 때마다 GRADE_VER를 올리고, 이전 기본값은 PAST_GRADES에 남겨 둔다
+const GRADE_VER = 3;
+const mkG = o => ({levels: DEFAULT_GRADE.levels.map(l => Object.assign({}, l)), sg: Object.fromEntries(Object.entries(o).flatMap(([k, v]) => v.map(s => [s, k])))});
+const PAST_GRADES = [
+  mkG({g1:['칠곡군','경산시'], g2:['구미시','성주군','고령군'], g3:['포항시','경주시','김천시','영천시','상주시'], g4:['의성군','영주시','청송군']}),
+  mkG({g1:['경산시','칠곡군'], g2:['고령군','구미시','성주군','청도군'], g3:['경주시','김천시','문경시','상주시','안동시','영천시','포항시'], g4:['봉화군','영덕군','영양군','영주시','예천군','울릉군','울진군','의성군','청송군']})];
+const gradeSig = g => JSON.stringify({l: (g.levels || []).map(l => [l.id, l.name, +l.pts]), s: Object.keys(g.sg || {}).sort().map(k => [k, g.sg[k]])});
+if(!S.grade){ S.grade = JSON.parse(JSON.stringify(DEFAULT_GRADE)); S.gradeVer = GRADE_VER; }
 function gradeOf(sg){ const id = S.grade.sg[sg]; const lv = id && S.grade.levels.find(l => l.id === id); return lv || null; }
 const ptsOf = sg => { const g = gradeOf(sg); return g ? +g.pts || 0 : 0; };
 const fmtPt = n => (Math.round(n * 100) / 100).toString();
@@ -1099,16 +1128,46 @@ function renderGradeEditor(){
       <input type="text" value="${esc(l.name)}" data-f="name" placeholder="급지 이름">
       <label style="display:flex;align-items:center;gap:4px"><input type="number" step="0.1" min="0" value="${l.pts}" data-f="pts"><span class="u">점/년</span></label>
       <button class="sm" data-a="del">삭제</button></div>`).join('');
-  const opts = l => `<option value="">미지정</option>` + S.grade.levels.map(v => `<option value="${v.id}" ${l === v.id ? 'selected' : ''}>${esc(v.name)} (${fmtPt(v.pts)})</option>`).join('');
-  $('sgGrade').innerHTML = SIGUNS.map(g => `<label><span>${g}</span><select data-sg="${g}">${opts(S.grade.sg[g] || '')}</select></label>`).join('');
+  const groups = S.grade.levels.map(l => ({l, list: SIGUNS.filter(g => S.grade.sg[g] === l.id)}));
+  groups.push({l: null, list: SIGUNS.filter(g => !gradeOf(g))});
+  $('sgGrade').innerHTML = '<div class="sgcols">' + groups.map(({l, list}) => `<div class="sggroup${l ? '' : ' none'}" data-lv="${l ? l.id : ''}">
+      <div class="sghead">${l ? `<b>${esc(l.name)}</b> <span>${fmtPt(l.pts)}점/년</span>` : '<b>미지정</b> <span>0점</span>'}<em>${list.length}곳</em></div>
+      <div class="sggrid">${list.map(g => `<div class="sgchip" data-sg="${g}"><i style="background:${COLORS[g]}"></i>${g}<span class="grip">⋮⋮</span></div>`).join('') || '<div class="sgempty">여기로 끌어다 놓기</div>'}</div></div>`).join('') + '</div>';
 }
+let sgDrag = null;
+$('sgGrade').addEventListener('pointerdown', e => {
+  const c = e.target.closest('.sgchip'); if(!c || e.button > 0) return;
+  e.preventDefault();
+  const r = c.getBoundingClientRect(), ghost = c.cloneNode(true);
+  ghost.classList.add('sgghost'); Object.assign(ghost.style, {width: r.width + 'px', left: r.left + 'px', top: r.top + 'px'});
+  document.body.appendChild(ghost); c.classList.add('dragging');
+  sgDrag = {c, ghost, dx: e.clientX - r.left, dy: e.clientY - r.top, sg: c.dataset.sg};
+});
+function sgTarget(x, y){ const el = document.elementFromPoint(x, y); return el && el.closest('#sgGrade .sggroup'); }
+document.addEventListener('pointermove', e => {
+  if(!sgDrag) return;
+  sgDrag.ghost.style.left = (e.clientX - sgDrag.dx) + 'px'; sgDrag.ghost.style.top = (e.clientY - sgDrag.dy) + 'px';
+  const tg = sgTarget(e.clientX, e.clientY);
+  document.querySelectorAll('#sgGrade .sggroup').forEach(g => g.classList.toggle('over', g === tg));
+  const cols = document.querySelector('#sgGrade .sgcols'), cr = cols.getBoundingClientRect();
+  if(e.clientX > cr.right - 40) cols.scrollLeft += 12; else if(e.clientX < cr.left + 40) cols.scrollLeft -= 12;
+});
+function sgEnd(e){
+  if(!sgDrag) return;
+  const tg = e && e.type === 'pointerup' ? sgTarget(e.clientX, e.clientY) : null, sg = sgDrag.sg;
+  sgDrag.ghost.remove(); sgDrag = null;
+  if(tg){ const lv = tg.dataset.lv; if(lv) S.grade.sg[sg] = lv; else delete S.grade.sg[sg]; gradeChanged(); }
+  renderGradeEditor();
+}
+document.addEventListener('pointerup', sgEnd);
+document.addEventListener('pointercancel', sgEnd);
 function gradeChanged(){ save(); renderSgOptions(); renderFavs(); renderSearch(); if(S.sel) renderDetail(); }
 $('lvList').addEventListener('input', e => {
   const row = e.target.closest('.lvrow'), f = e.target.dataset.f; if(!row || !f) return;
   const lv = S.grade.levels.find(l => l.id === row.dataset.id);
   lv[f] = f === 'pts' ? (parseFloat(e.target.value) || 0) : e.target.value;
   gradeChanged();
-  document.querySelectorAll('#sgGrade option[value="' + lv.id + '"]').forEach(o => o.textContent = `${lv.name} (${fmtPt(lv.pts)})`);
+  renderGradeEditor();
 });
 $('lvList').addEventListener('click', e => {
   if(!e.target.closest('[data-a=del]')) return;
@@ -1119,7 +1178,7 @@ $('lvList').addEventListener('click', e => {
   renderGradeEditor(); gradeChanged();
 });
 $('btnAddLv').onclick = () => { const n = S.grade.levels.length + 1; S.grade.levels.push({id: uid(), name: `${n}급지`, pts: 0}); renderGradeEditor(); gradeChanged(); };
-$('sgGrade').addEventListener('change', e => { const sg = e.target.dataset.sg; if(!sg) return; if(e.target.value) S.grade.sg[sg] = e.target.value; else delete S.grade.sg[sg]; gradeChanged(); });
+
 $('btnSaveKeys').onclick = () => {
   KEYS = {js: $('kJs').value.trim(), rest: $('kRest').value.trim()};
   try { localStorage.setItem(LSK, JSON.stringify(KEYS)); } catch(e){}
@@ -1148,7 +1207,7 @@ function b64urlDecode(str){ str = str.replace(/-/g, '+').replace(/_/g, '/'); whi
   const bin = atob(str), out = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
 async function pipe(bytes, stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
 async function makeSyncLink(withKeys){
-  const payload = {v: 1, d: {favs: S.favs, bases: S.bases, active: S.active, cache: S.cache, sort: S.sort, grade: S.grade, cost: S.cost, w: S.w, commute: S.commute}};
+  const payload = {v: 1, d: {favs: S.favs, bases: S.bases, active: S.active, cache: S.cache, sort: S.sort, grade: S.grade, gradeVer: S.gradeVer, cost: S.cost, w: S.w, commute: S.commute}};
   if(withKeys) payload.k = KEYS;
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
   return location.origin + location.pathname + '#sync=j' + b64urlEncode(bytes);
@@ -1550,9 +1609,31 @@ $('shotSave').onclick = async () => {
   }
 };
 
+/* ---------- 기본 급지 변경 안내 ---------- */
+function checkGradeUpdate(){
+  if(S.gradeVer === GRADE_VER) return;
+  const sig = gradeSig(S.grade);
+  if(sig === gradeSig(DEFAULT_GRADE) || PAST_GRADES.some(g => gradeSig(g) === sig)){
+    S.grade = JSON.parse(JSON.stringify(DEFAULT_GRADE)); S.gradeVer = GRADE_VER; save(); return;
+  }
+  const lvName = (g, sgn) => { const id = g.sg[sgn], l = id && g.levels.find(x => x.id === id); return l ? `${l.name}(${fmtPt(l.pts)})` : '미지정'; };
+  const diffs = SIGUNS.map(sgn => [sgn, lvName(S.grade, sgn), lvName(DEFAULT_GRADE, sgn)]).filter(d => d[1] !== d[2]);
+  if(!diffs.length){ S.gradeVer = GRADE_VER; save(); return; }
+  const box = document.createElement('div'); box.id = 'gradeNotice';
+  box.innerHTML = `<div class="gn"><b>📢 기본 급지가 바뀌었어요</b>
+    <div class="hint" style="margin:4px 0 8px">지금 쓰시는 급지는 직접 고친 설정이라 그대로 두었어요. 새 기본값으로 바꾸면 아래처럼 달라져요.</div>
+    <ul>${diffs.slice(0, 10).map(d => `<li>${d[0]}: ${esc(d[1])} → <b>${esc(d[2])}</b></li>`).join('')}${diffs.length > 10 ? `<li>외 ${diffs.length - 10}곳</li>` : ''}</ul>
+    <div class="gnb"><button id="gnKeep">지금 설정 유지</button><button class="primary" id="gnApply">새 기본값으로 바꾸기</button></div></div>`;
+  document.body.appendChild(box);
+  const done = apply => { if(apply) S.grade = JSON.parse(JSON.stringify(DEFAULT_GRADE)); S.gradeVer = GRADE_VER; save(); box.remove();
+    if(apply){ renderSgOptions(); renderFavs(); renderSearch(); if(S.sel) renderDetail(); if(S.view === 'set') renderGradeEditor(); } };
+  $('gnKeep').onclick = () => done(false); $('gnApply').onclick = () => done(true);
+}
+
 /* ---------- boot ---------- */
 (async () => {
   await readSyncHash();
+  checkGradeUpdate();
   $('meta').textContent = `경북 초등학교 ${SCHOOLS.length}곳 · 학교위치 표준데이터 ${DATA_DATE} 기준`;
   renderProfiles(); renderTabs(); renderBases(); renderCompareBase(); syncCostInputs();
   switchView(['cmp', 'set', 'help'].includes(S.view) ? S.view : 'map');
