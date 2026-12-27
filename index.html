@@ -9,8 +9,27 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="관외전보">
 <title>경북 관외전보 도우미</title>
-<!-- 방문자 수 집계(GoatCounter): 쿠키·IP 저장 없이 방문 횟수만 셉니다. 앱 데이터는 보내지 않아요. -->
-<script data-goatcounter="https://jthyupjeonbo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script data-visit="daily">
+// 방문 통계 · 앱 코드와 오늘 첫 방문 여부만 보냅니다.
+(function () {
+  if (location.origin !== 'https://jthyup.github.io' || window.top !== window.self) return;
+  const app = 'gb-jeonbo';
+  const marker = 'webapps.visitDay.' + app;
+  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  let flag = 'x';
+  try {
+    if (localStorage.getItem(marker) === day) flag = '0';
+    else { localStorage.setItem(marker, day); flag = '1'; }
+  } catch (_) {}
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+      keepalive: true, body: app + ':' + flag
+    }).catch(function () {});
+  } catch (_) {}
+})();
+</script>
+
 <style>
 :root{--bg:#f5f4ef;--panel:#fff;--ink:#1c2320;--sub:#6a716d;--line:#e3e1da;--accent:#1f6f5c;--accent2:#e6f1ed;--star:#e2a100;--warn:#b3412f}
 *{box-sizing:border-box}
